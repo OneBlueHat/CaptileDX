@@ -95,7 +95,7 @@ void eventDispatch(
                 break;
             /*%%%%*/
             case GLFW_KEY_F:
-                eventQueue.enqueue(FISH, EventFishTost{2});
+                eventQueue.enqueue(FISH, std::make_shared<const EventFishTost>(2));
         }
 }
 /*===========================================================================*/

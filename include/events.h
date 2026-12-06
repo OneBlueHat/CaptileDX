@@ -14,18 +14,27 @@
 /*======== HEADERS ==========================================================*/
 #include "eventpp/eventqueue.h"
 /*===========================================================================*/
-
-enum Events{
+enum Events {
     FISH,
+    EXPLODED,
 };
 
-struct EventArgs{};
+struct EventArgs {
+    virtual ~EventArgs() = default;
+};
 
-struct EventFishTost{
+struct EventFishTost : public EventArgs {
     int fishMode;
+    explicit EventFishTost(int mode) : fishMode(mode) {}
 };
 
-extern eventpp::EventQueue<Events, void(EventArgs)> eventQueue;
+struct EventExplode : public EventArgs {
+    int explode;
+    explicit EventExplode(int mode) : explode(mode) {}
+};
+
+using EQ = eventpp::EventQueue<Events, void(std::shared_ptr<const EventArgs>)>;
+extern EQ eventQueue;
 
 /*======== OTHER FUNCTION PROTOTYPES ========================================*/
 

@@ -13,4 +13,4 @@
 
 /*===========================================================================*/
 
-eventQueue = eventpp::EventQueue<int, void(EventArgs)> ;
+EQ eventQueue;

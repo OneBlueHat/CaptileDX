@@ -4,6 +4,7 @@
 #include "audioengine.hpp"
 #include "object.hpp"
 #include "camera.hpp"
+#include "events.h"
 #include <random>
 
 class FishBall : public Object{
@@ -19,6 +20,12 @@ class FishBall : public Object{
         );
         spawnTime = spawnT;
     };
+
+    void onCreate(Scene&) override {
+        subscribeEvent<EventFishTost>(FISH, [this](const EventFishTost& ev) {
+            std::cout << name << " received FISH event with mode " << ev.fishMode << "\n";
+        });
+    }
 
     void logic(double time, double delta) override{
         moveAlong(direction, 3*delta);
@@ -45,6 +52,27 @@ class FishCube : public Object{
     }
 };
 
+
+// A test Entity that fires an event and deletes itself immediately afterward.
+// Checks to see if the EventQueue properly handes destroyed objects
+class MrExplodey : public Entity{
+    public:
+    MrExplodey():Entity("unnamed MrExplodey"){}
+    void onCreate(Scene&) override {
+        subscribeEvent<EventExplode>(EXPLODED, [this](const EventExplode& ev) {
+            assert(false); // TEST FAILED
+        });
+    }
+
+    void logic(double time, double delta) override {
+        // Fire event
+        eventQueue.enqueue(EXPLODED, std::make_shared<const EventExplode>(2));
+
+        // Delete
+        scene.requestDestroy(selfHandle());
+    }
+};
+
 class Fishinator : public Scene{
     public:
     Camera cam;
@@ -52,5 +80,6 @@ class Fishinator : public Scene{
     Fishinator(std::shared_ptr<AudioEngine> audio) : Scene(audio){
         _audioEngine->registerEffect("fish", "/home/LaserBread/Music/Soundboard/Fish.mp3", 1);
         create<FishCube>();
+        create<MrExplodey>();
     };
 };

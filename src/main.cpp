@@ -119,6 +119,7 @@ int main() {
         float currentFrame = static_cast<float>(glfwGetTime());
         delta = currentFrame - lastFrame;
         lastFrame = currentFrame;
+        eventQueue.process();
         fish->logic(currentFrame, delta);
         fish->flushCreateRequests();
         fish->flushDestroyRequests();

@@ -22,6 +22,7 @@
 #include <string>
 #include <vector>
 
+#include "events.h"
 #include "entity_handle.hpp"
 #include "light.hpp"
 #include "ui.hpp"
@@ -189,6 +190,27 @@ class Entity {
     virtual void onCreate(Scene&) {};
     virtual EntityHandle selfHandle() { return _handle; };
 
+    template <typename ArgsT>
+    void subscribeEvent(Events type, std::function<void(const ArgsT&)> callback) {
+        const EntityHandle self = selfHandle();
+        SceneProxy proxy = scene;
+
+        eventQueue.appendListener(
+            type,
+            [self, proxy, cb = std::move(callback)](const std::shared_ptr<const EventArgs>& args) mutable {
+                if (!proxy.get(self)) {
+                    return;
+                }
+
+                const auto typedArgs = std::dynamic_pointer_cast<const ArgsT>(args);
+                if (!typedArgs) {
+                    return;
+                }
+
+                cb(*typedArgs);
+            });
+    }
+
    private:
     glm::vec3 _absPos{0.0f};
     // I will not pretend I know how the hell this works. In fact, my code will
@@ -238,7 +260,7 @@ class Entity {
     virtual void resetTransform();
 
     virtual void logic(double currentTime, double frameDelta) = 0;
-    virtual void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const = 0;
+    virtual void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const {};
 
     Entity(const Entity&) = delete;
     Entity& operator=(const Entity&) = delete;
