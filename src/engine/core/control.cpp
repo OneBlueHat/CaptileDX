@@ -21,6 +21,8 @@
 #include <string>
 
 #include "camera.hpp"
+#include "eventpp/eventqueue.h"
+#include "events.h"
 #include "inits.h"
 /*===========================================================================*/
 
@@ -92,6 +94,8 @@ void eventDispatch(
                           << "Facing: " << cam->getDirect().x << ", " << cam->getDirect().y << ", " << cam->getDirect().z << std::endl;
                 break;
             /*%%%%*/
+            case GLFW_KEY_F:
+                eventQueue.enqueue(FISH, std::make_shared<const EventFishTost>(2));
         }
 }
 /*===========================================================================*/

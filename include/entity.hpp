@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "entity_handle.hpp"
+#include "events.h"
 #include "light.hpp"
 #include "ui.hpp"
 /*===========================================================================*/
@@ -38,6 +39,8 @@ class Scene {
     friend class SceneProxy;
     const std::string name;
 
+    std::vector<EventSubscription> _subscriptions;
+
     /*%%SCENE SLOT%%*/
     struct Slot {
         std::unique_ptr<Entity> entity;
@@ -49,6 +52,8 @@ class Scene {
         std::unique_ptr<Entity> entity;
         EntityHandle parent;
     };
+
+    std::shared_ptr<int> _aliveToken = std::make_shared<int>(1);
 
     /*-------- MEMBER VARIABLES ---------------------------------------------*/
    private:
@@ -65,6 +70,29 @@ class Scene {
     HUD* hud = nullptr;
 
     bool shouldUnload = false;  // Set to true when the scene should unload.
+
+    template <typename ArgsT>
+    void subscribeEvent(Events type, std::function<void(const ArgsT&)> callback) {
+        std::weak_ptr<int> weakAlive = _aliveToken;
+
+        EQ::Handle eventHandle = eventQueue.appendListener(
+            type,
+            [weakAlive, cb = std::move(callback)](const std::shared_ptr<const EventArgs>& args) {
+                // If the Scene has already been destroyed, do nothing.
+                auto guard = weakAlive.lock();
+                if (!guard) {
+                    return;
+                }
+
+                const auto typedArgs = std::dynamic_pointer_cast<const ArgsT>(args);
+                if (!typedArgs) {
+                    return;
+                }
+
+                cb(*typedArgs);
+            });
+        _subscriptions.push_back({type, eventHandle});
+    };
     /*-----------------------------------------------------------------------*/
 
     /*-------- MEMBER FUNCTION PROTOTYPES -----------------------------------*/
@@ -180,6 +208,8 @@ class Entity {
     void _do_draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f});
     void _do_logic(double currentTime, double frameDelta);
 
+    std::vector<EventSubscription> _subscriptions;
+
    protected:
     EntityHandle _parent;
     std::vector<EntityHandle> _children;
@@ -188,6 +218,29 @@ class Entity {
 
     virtual void onCreate(Scene&) {};
     virtual EntityHandle selfHandle() { return _handle; };
+
+    template <typename ArgsT>
+    void subscribeEvent(Events type, std::function<void(const ArgsT&)> callback) {
+        const EntityHandle self = selfHandle();
+        SceneProxy proxy = scene;
+
+        EQ::Handle eventHandle = eventQueue.appendListener(
+            type,
+            [self, proxy, cb = std::move(callback)](const std::shared_ptr<const EventArgs>& args) mutable {
+                if (!proxy.get(self)) {
+                    return;
+                }
+
+                const auto typedArgs = std::dynamic_pointer_cast<const ArgsT>(args);
+                if (!typedArgs) {
+                    return;
+                }
+
+                cb(*typedArgs);
+            });
+
+        _subscriptions.push_back({type, eventHandle});
+    };
 
    private:
     glm::vec3 _absPos{0.0f};
@@ -238,7 +291,7 @@ class Entity {
     virtual void resetTransform();
 
     virtual void logic(double currentTime, double frameDelta) = 0;
-    virtual void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const = 0;
+    virtual void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const {};
 
     Entity(const Entity&) = delete;
     Entity& operator=(const Entity&) = delete;

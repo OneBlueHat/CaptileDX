@@ -24,6 +24,7 @@
 #include "imgui.h"
 #include "inits.h"
 #include "object.hpp"
+#include "eventpp/eventqueue.h"
 #include "shader.hpp"
 #include "fishinator.h"
 
@@ -114,10 +115,12 @@ int main() {
     init(window);
     /*-------- RUN PROGRAM --------------------------------------------------*/
     fish->flushCreateRequests();
+    
     while (!glfwWindowShouldClose(window)) {
         float currentFrame = static_cast<float>(glfwGetTime());
         delta = currentFrame - lastFrame;
         lastFrame = currentFrame;
+        eventQueue.process();
         fish->logic(currentFrame, delta);
         fish->flushCreateRequests();
         fish->flushDestroyRequests();
@@ -129,6 +132,14 @@ int main() {
     }
     /*-----------------------------------------------------------------------*/
 
+    /*%%%TEST MRWORLDEXPLODEY%%%*/
+    MrWorldExplodey* theboye = new MrWorldExplodey(audio);
+    theboye->flushCreateRequests();
+    theboye->flushDestroyRequests();
+    theboye->logic(0,0);
+    delete theboye;
+    eventQueue.process();
+
     /*-------- CLOSE PROGRAM ------------------------------------------------*/
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
@@ -137,6 +148,7 @@ int main() {
     glfwDestroyWindow(window);
     glfwTerminate();
     return 0;
+    
     /*-----------------------------------------------------------------------*/
 }
 /*===========================================================================*/
