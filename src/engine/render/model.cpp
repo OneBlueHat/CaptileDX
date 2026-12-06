@@ -141,3 +141,29 @@ void Model::_bind() {
     glBindVertexArray(0);
 }
 /*===========================================================================*/
+
+/*======== MODEL: COMPARISON OPERATORS ======================================*/
+bool Model::operator==(Model& that) const {
+    return name == that.name;
+}
+
+bool Model::operator!=(Model& that) const {
+    return name != that.name;
+}
+
+bool Model::operator>(Model& that) const {
+    return name > that.name;
+}
+
+bool Model::operator<(Model& that) const {
+    return name < that.name;
+}
+
+bool Model::operator<=(Model& that) const {
+    return name <= that.name;
+}
+
+bool Model::operator>=(Model& that) const {
+    return name >= that.name;
+}
+/*===========================================================================*/

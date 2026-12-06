@@ -54,6 +54,15 @@ class Model {
     void drawModel() const;
     /*-----------------------------------------------------------------------*/
 
+    /*-------- COMPARISON OVERLOADS -----------------------------------------*/
+    bool operator==(Model&) const;
+    bool operator<(Model&) const;
+    bool operator>(Model&) const;
+    bool operator<=(Model&) const;
+    bool operator>=(Model&) const;
+    bool operator!=(Model&) const;
+    /*-----------------------------------------------------------------------*/
+
     /*-------- DISABLE COPYING ----------------------------------------------*/
     Model(const Model&) = delete;
     Model& operator=(const Model&) = delete;
