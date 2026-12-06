@@ -115,6 +115,7 @@ int main() {
     init(window);
     /*-------- RUN PROGRAM --------------------------------------------------*/
     fish->flushCreateRequests();
+    
     while (!glfwWindowShouldClose(window)) {
         float currentFrame = static_cast<float>(glfwGetTime());
         delta = currentFrame - lastFrame;
@@ -130,7 +131,7 @@ int main() {
         glfwPollEvents();
     }
     /*-----------------------------------------------------------------------*/
-    
+
     /*%%%TEST MRWORLDEXPLODEY%%%*/
     MrWorldExplodey* theboye = new MrWorldExplodey(audio);
     theboye->flushCreateRequests();

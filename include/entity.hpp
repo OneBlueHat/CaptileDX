@@ -39,6 +39,8 @@ class Scene {
     friend class SceneProxy;
     const std::string name;
 
+    std::vector<EventSubscription> _subscriptions;
+
     /*%%SCENE SLOT%%*/
     struct Slot {
         std::unique_ptr<Entity> entity;
@@ -73,7 +75,7 @@ class Scene {
     void subscribeEvent(Events type, std::function<void(const ArgsT&)> callback) {
         std::weak_ptr<int> weakAlive = _aliveToken;
 
-        eventQueue.appendListener(
+        EQ::Handle eventHandle = eventQueue.appendListener(
             type,
             [weakAlive, cb = std::move(callback)](const std::shared_ptr<const EventArgs>& args) {
                 // If the Scene has already been destroyed, do nothing.
@@ -89,6 +91,7 @@ class Scene {
 
                 cb(*typedArgs);
             });
+        _subscriptions.push_back({type, eventHandle});
     };
     /*-----------------------------------------------------------------------*/
 
@@ -205,6 +208,8 @@ class Entity {
     void _do_draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f});
     void _do_logic(double currentTime, double frameDelta);
 
+    std::vector<EventSubscription> _subscriptions;
+
    protected:
     EntityHandle _parent;
     std::vector<EntityHandle> _children;
@@ -219,7 +224,7 @@ class Entity {
         const EntityHandle self = selfHandle();
         SceneProxy proxy = scene;
 
-        eventQueue.appendListener(
+        EQ::Handle eventHandle = eventQueue.appendListener(
             type,
             [self, proxy, cb = std::move(callback)](const std::shared_ptr<const EventArgs>& args) mutable {
                 if (!proxy.get(self)) {
@@ -233,7 +238,9 @@ class Entity {
 
                 cb(*typedArgs);
             });
-    }
+
+        _subscriptions.push_back({type, eventHandle});
+    };
 
    private:
     glm::vec3 _absPos{0.0f};

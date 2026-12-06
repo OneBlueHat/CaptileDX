@@ -112,6 +112,12 @@ void Entity::resetTransform() {
 }
 
 Entity::~Entity() {
+    /*%%REMOVE SUBSCRIPTIONS%%*/
+    for(EventSubscription& sub : _subscriptions){
+        eventQueue.removeListener(sub.type,sub.handle);
+    }
+    /*%%%%*/
+
     assert(_children.empty());  // ENTITY SHOULD NOT HAVE ANY CHILDREN AT THIS POINT!
 
     // DO NOT MODIFY THIS FUNCTION TO DELETE CHILDREN. THE SCENE THIS ENTITY

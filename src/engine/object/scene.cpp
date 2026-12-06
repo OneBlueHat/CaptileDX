@@ -44,6 +44,12 @@ Scene::~Scene() {
         hud = nullptr;
     }
     /*%%%%*/
+    
+    /*%%REMOVE SUBSCRIPTIONS%%*/
+    for(EventSubscription& sub : _subscriptions){
+        eventQueue.removeListener(sub.type,sub.handle);
+    }
+    /*%%%%*/
 }
 /*%%%%%%*/
 

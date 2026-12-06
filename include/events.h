@@ -36,6 +36,13 @@ struct EventExplode : public EventArgs {
 using EQ = eventpp::EventQueue<Events, void(std::shared_ptr<const EventArgs>)>;
 extern EQ eventQueue;
 
+struct EventSubscription {
+    Events type;
+    EQ::Handle handle;
+};
+
+
+
 /*======== OTHER FUNCTION PROTOTYPES ========================================*/
 
 /*===========================================================================*/
