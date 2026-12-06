@@ -21,12 +21,6 @@ class ModelRegistry {
 
     /*-------- MEMBER FUNCTION PROTOTYPES -----------------------------------*/
    public:
-    /// @brief Initializes the `miniaudio` engine for audio playback.
-    ModelRegistry();
-
-    /// @brief Clears all registered sound effects and uninitializes the audio engine.
-    ~ModelRegistry();
-
     /// @brief Registers a new `Model` to be loaded.
     /// @param name The name of this `Model`. Used to reference when
     /// retrieving it. This name must not already exist or registration will
@@ -49,3 +43,9 @@ class ModelRegistry {
     /*-----------------------------------------------------------------------*/
 };
 /*===========================================================================*/
+
+
+/// @brief The global `ModelRegistry`
+extern ModelRegistry modelRegistry;
+
+// This will be declared at global scope. F��� you.

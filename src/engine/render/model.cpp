@@ -17,11 +17,11 @@
 /*===========================================================================*/
 
 /*======== MODEL: CONSTRUCTOR ===============================================*/
-// This is mostly unmodified from the LoadObj function.
 Model::Model(const std::string& name, const std::string& path): name(name), path(path) {
     static_assert(sizeof(name) > 1, "Name must not be empty");
 
-
+    _load();
+    _bind();
 }
 /*===========================================================================*/
 
