@@ -94,8 +94,6 @@ void eventDispatch(
                           << "Facing: " << cam->getDirect().x << ", " << cam->getDirect().y << ", " << cam->getDirect().z << std::endl;
                 break;
             /*---------------------------------------------------------------*/
-            case GLFW_KEY_F:
-                eventQueue.enqueue(FISH, std::make_shared<const EventFishTost>(2));
         }
 }
 /*===========================================================================*/
@@ -147,7 +145,14 @@ void frameDispatch(GLFWwindow* window, float delta) {
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
         cam->pos += glm::normalize(glm::cross(cam->direct, cam->up)) * cam->speed * delta;
     }
+    if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
+        eventQueue.enqueue(FISH, std::make_shared<const EventFishTost>(2));
+    } else if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_RELEASE) {
+        eventQueue.enqueue(FISH, std::make_shared<const EventFishTost>(1));
+    }
     /*-----------------------------------------------------------------------*/
+
+
 }
 /*===========================================================================*/
 

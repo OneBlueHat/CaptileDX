@@ -6,6 +6,7 @@
 #include "texture_registry.hpp"
 #include "object.hpp"
 #include "shader.hpp"
+#include <iostream>
 
 #define FISHRATE 0.25f
 
@@ -58,15 +59,29 @@ class Clownfish : public Projectile {
 
 class FishCube : public Object {
     float next = 0.0f;
+    bool fishtime = false;
 
    public:
     FishCube() : Object("unnamed FishCube", "cube", shaderRegistry.phongShader.get(), "tamos") {
         setShininess(100);
     }
 
+    void onCreate(Scene&) override {
+        subscribeEvent<EventFishTost>(FISH, [this](const EventFishTost& ev){
+            if(ev.fishMode == 2){
+                fishtime = true;
+                std::cout << "FISH ENGAGED" << std::endl;
+            }
+            if(ev.fishMode == 1){
+                std::cout << "FISH DISENGAGED" << std::endl;
+                fishtime = false;
+            }
+        });
+    }
+
     void logic(double time, double delta) override {
         rotate(delta * 20, glm::vec3(1.0f, 1.0f, 0.0f));
-        if (time > next) {
+        if (time > next && fishtime) {
             next = time + FISHRATE;
             if (rand() % 10 == 1)
                 scene.create<TamosPlush>(time);
