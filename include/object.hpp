@@ -58,24 +58,16 @@ class Object : public Entity {
 
     const LitShader* shader = nullptr;  //!< Points to the shader this object is using.
 
-    GLuint textureID = 0;
-    std::shared_ptr<Texture> tex;       //!< The texture this `Object` is using.
+    std::shared_ptr<const Texture> tex;       //!< The texture this `Object` is using.
     glm::vec3 color{1.0f, 1.0f, 1.0f};  //!< The color of this `Object`
     /*-----------------------------------------------------------------------*/
 
     /*-------- MEMBER FUNCTIONS ---------------------------------------------*/
 
    public:
-    explicit Object(const std::string& name, const std::string& objName, const LitShader* in_shader);
-    explicit Object(const std::string& name, const std::string& objName,
-                    const LitShader* in_shader, const std::string& tex_path);
-    explicit Object(const std::string& name, const std::string& objName,
-                    const LitShader* in_shader, const std::shared_ptr<Texture> in_tex);
+    explicit Object(const std::string& name, const std::string& objName, const LitShader* in_shader, const std::string& texName);
 
-    Object(const std::string& objName, const LitShader* in_shader) : Object("unnamed Object", objName, in_shader) {};
     Object(const std::string& objName, const LitShader* in_shader, const std::string& tex_path) : Object("unnamed Object", objName, in_shader, tex_path) {};
-    Object(const std::string& objName,
-           const LitShader* in_shader, const std::shared_ptr<Texture> in_tex) : Object("unnamed Object", objName, in_shader, in_tex) {};
 
     virtual ~Object();
     void cleanup();

@@ -25,6 +25,7 @@
 #include "texture.hpp"
 #include "model.hpp"
 #include "model_registry.hpp"
+#include "texture_registry.hpp"
 
 #include "tiny_obj_loader.h"
 
@@ -34,46 +35,19 @@
 
 /*======== OBJECT: CONSTRUCTOR ==============================================*/
 Object::Object(const std::string& name, const std::string& objName,
-               const LitShader* inShader) : Entity::Entity(name) {
+               const LitShader* inShader, const std::string& tex_path = "") : Entity::Entity(name) {
     shader = inShader;
 
     _model = modelRegistry.getModel(objName);
-    assert(_model);
+    assert(_model != nullptr);
 
-    tex = nullptr;
-}
-
-Object::Object(const std::string& name, const std::string& objName,
-               const LitShader* inShader, const std::shared_ptr<Texture> in_tex) : Entity::Entity(name){
-    shader = inShader;
-
-    _model = modelRegistry.getModel(objName);
-    assert(_model);
-
-    tex = std::move(in_tex);
-}
-
-Object::Object(const std::string& name, const std::string& objName,
-               const LitShader* inShader, const std::string& tex_path) : Entity::Entity(name) {
-    shader = inShader;
-
-    _model = modelRegistry.getModel(objName);
-    assert(_model);
-
-    tex = std::make_shared<Texture>(tex_path);
+    tex = textureRegistry.getTexture(tex_path);
 }
 /*===========================================================================*/
 
 /*======== OBJECT: DESTRUCTOR ===============================================*/
 Object::~Object() {
 
-    // The shader should not be deleted since it's shared. Other objects may be
-    // using it.
-
-    if (textureID) {
-        glDeleteTextures(1, &textureID);
-        textureID = 0;
-    }
 }
 /*===========================================================================*/
 

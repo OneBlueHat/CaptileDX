@@ -39,6 +39,9 @@ class Texture {
 
     /// @brief The color of the border if there is one.
     glm::vec4 _borderCol = glm::vec4(HEX2GL(0x000000), 1.0f);
+
+   public:
+    const std::string name;  //<! Name of ths texture for reference
     /*-----------------------------------------------------------------------*/
 
     /*-------- MEMBER FUNCTION PROTOTYPES -----------------------------------*/
@@ -49,7 +52,7 @@ class Texture {
     /// @brief Loads an image from disk and creates an OpenGL texture with mipmaps.
     /// @param inpath File path to the texture image.
     /// @throws std::runtime_error if loading the texture fails.
-    Texture(const std::string& inpath);
+    Texture(const std::string& name, const std::string& inpath);
 
     /// @brief Deletes the underlying OpenGL texture object.
     ~Texture();

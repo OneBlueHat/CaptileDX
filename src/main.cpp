@@ -21,7 +21,7 @@
 #include "control.hpp"
 #include "entity.hpp"
 #include "eventpp/eventqueue.h"
-#include "fishinator.h"
+#include "fishmageddon.hpp"
 #include "imgui.h"
 #include "inits.h"
 #include "model.hpp"
@@ -32,8 +32,7 @@
 /*======== GLOBALS ==========================================================*/
 std::shared_ptr<AudioEngine> audio;
 
-std::unique_ptr<Fishinator> fish;
-std::unique_ptr<Model> cube;
+std::unique_ptr<Fishmageddon> fish;
 /*===========================================================================*/
 
 /*======== INITIALIZE OPENGL ================================================*/
@@ -58,10 +57,9 @@ void init(GLFWwindow* window) {
     ImGui_ImplOpenGL3_Init("#version 410 core");
     loadFonts();
 
-    fish = std::make_unique<Fishinator>(audio);
+    fish = std::make_unique<Fishmageddon>(audio);
 
     setCamera(&fish->cam);
-    cube = std::make_unique<Model>("cube","../models/tamosCube.obj");
 }
 /*===========================================================================*/
 void imguiDisp(GLFWwindow* window) {
@@ -131,14 +129,6 @@ int main() {
         glfwPollEvents();
     }
     /*-----------------------------------------------------------------------*/
-
-    /*======== TEST MRWORLDEXPLODEY =========================================*/
-    MrWorldExplodey* theboye = new MrWorldExplodey(audio);
-    theboye->flushCreateRequests();
-    theboye->flushDestroyRequests();
-    theboye->logic(0, 0);
-    delete theboye;
-    eventQueue.process();
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/
     ImGui_ImplOpenGL3_Shutdown();

@@ -30,7 +30,7 @@ bool ModelRegistry::registerModel(const std::string& name, const std::string& pa
     _models.push_back(std::make_shared<Model>(name, path));
     std::sort(_models.begin(), _models.end(),
               [](const std::shared_ptr<const Model>& a, const std::shared_ptr<const Model>& b) {
-                  return a < b;
+                  return a->name < b->name;
               });
 
     return true;

@@ -30,7 +30,7 @@ class ModelRegistry {
 
     /// @brief Unregisters a `Model` matching the name and deallocates its
     /// resources.
-    /// @param name Name of the `SoundEffect` to be unregistered.
+    /// @param name Name of the `Model` to be unregistered.
     /// @return `true` if the `Model` was deleted. `false` if no matching
     /// `Model` could be found.
     bool unregisterModel(const std::string& name);
