@@ -17,10 +17,6 @@
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: CONSTRUCTOR =======================================*/
-// @param engine The `AudioEngine` to bind to
-// @param filePath The file to load. Supports WAV, FLAC, and MP3.
-// @param flags What flags to use.
-// @param group What sound group to assign to.
 SoundResource::SoundResource(
     ma_engine* engine,
     const char* filePath,
@@ -45,11 +41,6 @@ SoundResource::SoundResource(
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: CLONE FROM ========================================*/
-// Shared-resource copy from an existing template SoundResource.
-// @param engine The `AudioEngine` to bind to
-// @param templateSound The `SoundResource` to clone from
-// @param flags What flags to use.
-// @param group What sound group to assign to.
 SoundResource SoundResource::cloneFrom(ma_engine* engine, SoundResource& templateSound,
                                        ma_uint32 flags, ma_sound_group* group) {
     SoundResource copy;
@@ -73,14 +64,12 @@ SoundResource SoundResource::cloneFrom(ma_engine* engine, SoundResource& templat
 }
 
 /*======== SOUNDRESOURCE: MOVE CONSTRUCTOR ==================================*/
-//
 SoundResource::SoundResource(SoundResource&& other) noexcept {
     moveFrom(other);
 }
 /*%%%%%*/
 
 /*======== SOUNDRESOURCE: ASSIGNMENT OPERATOR OVERLOAD ======================*/
-//
 SoundResource& SoundResource::operator=(SoundResource&& other) noexcept {
     if (this != &other) {
         reset();
@@ -91,14 +80,12 @@ SoundResource& SoundResource::operator=(SoundResource&& other) noexcept {
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: DESTRUCTOR ========================================*/
-//
 SoundResource::~SoundResource() {
     reset();
 }
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: STOP SOUND ========================================*/
-// Stops the currently playing sound and sets the finished flag.
 void SoundResource::stop() {
     if (_initialized && _sound) {
         ma_sound_stop(_sound.get());
@@ -108,7 +95,6 @@ void SoundResource::stop() {
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: RESET =============================================*/
-// Destroys all data associated with this `SoundResource` and reset it.
 void SoundResource::reset() {
     if (!_initialized || !_sound) {
         _sound.reset();
@@ -127,15 +113,12 @@ void SoundResource::reset() {
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: IS FINISHED =======================================*/
-// Check if this `SoundResource` has finished playing and ready to be recycled.
-// @returns `true` if finished, `false` if not
 bool SoundResource::isFinished() const {
     return _finished.load(std::memory_order_acquire);
 }
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: UPDATE FINISHED STATE =============================*/
-// Updates the finished state per frame
 void SoundResource::updateFinishedState() {
     if (_initialized && _sound && !_finished.load(std::memory_order_acquire)) {
         if (ma_sound_at_end(_sound.get()) || !ma_sound_is_playing(_sound.get())) {
@@ -146,8 +129,6 @@ void SoundResource::updateFinishedState() {
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: PLAY FROM START ===================================*/
-// Play a sound effect from the beginning.
-// @returns `true` if the sound effect was able to start, `false` if it wasn't.
 bool SoundResource::playFromStart() {
     if (!_initialized || !_sound) {
         return false;
@@ -164,15 +145,12 @@ bool SoundResource::playFromStart() {
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: IS VALID? =========================================*/
-// Verifies if a sound is initialized.
-// @returns `true` if so, `false` if not.
 bool SoundResource::isValid() const {
     return _initialized && (_sound != nullptr);
 }
 /*===========================================================================*/
 
 /*======== SOUNDRESOURCE: ON SOUND END ====================== STATIC ========*/
-// Callback for miniaudio to come set the finished flag when a sound is done
 void SoundResource::onSoundEnd(void* pUserData, ma_sound* /*pSound*/) {
     auto* self = static_cast<SoundResource*>(pUserData);
     if (self) {
@@ -183,7 +161,6 @@ void SoundResource::onSoundEnd(void* pUserData, ma_sound* /*pSound*/) {
 /*===========================================================================*/
 
 /*%%%SOUNDRESOURCE: MOVE FROM%%*/
-// Move data from one SoundResource to another.
 void SoundResource::moveFrom(SoundResource& other) noexcept {
     _sound = std::move(other._sound);
     _initialized = other._initialized;

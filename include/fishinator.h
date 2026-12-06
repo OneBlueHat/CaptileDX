@@ -1,4 +1,4 @@
-#pragma once 
+#pragma once
 
 #include "entity.hpp"
 #include "audioengine.hpp"

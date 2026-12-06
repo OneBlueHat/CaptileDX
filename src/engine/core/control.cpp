@@ -63,11 +63,11 @@ void eventDispatch(
     int mods) {
     if (action == GLFW_PRESS)
         switch (key) {
-            /*%%PAUSE ANIMATION%%*/
+            /*-------- PAUSE ANIMATION --------------------------------------*/
             case GLFW_KEY_P:
                 pause();
                 break;
-            /*%%TOGGLE MOUSE LOOK%%*/
+            /*-------- TOGGLE MOUSE LOOK ------------------------------------*/
             case GLFW_KEY_M:
                 mouseLookEnabled = !mouseLookEnabled;
                 if (mouseLookEnabled) {
@@ -79,7 +79,7 @@ void eventDispatch(
                     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
                 }
                 break;
-            /*%%PICK UP/DROP LIGHT%%*/
+            /*-------- PICK UP/DROP LIGHT -----------------------------------*/
             case GLFW_KEY_E:
                 pickedUpLight = !pickedUpLight;
                 if (pickedUpLight) {
@@ -88,12 +88,12 @@ void eventDispatch(
                     std::cout << "Dropped Light" << std::endl;
                 }
                 break;
-            /*%%DUMP POSITION AND FACING%%*/
+            /*-------- DUMP POSITION AND FACING -----------------------------*/
             case GLFW_KEY_X:
                 std::cout << "Position: " << cam->getPos().x << ", " << cam->getPos().y << ", " << cam->getPos().z << std::endl
                           << "Facing: " << cam->getDirect().x << ", " << cam->getDirect().y << ", " << cam->getDirect().z << std::endl;
                 break;
-            /*%%%%*/
+            /*---------------------------------------------------------------*/
             case GLFW_KEY_F:
                 eventQueue.enqueue(FISH, std::make_shared<const EventFishTost>(2));
         }

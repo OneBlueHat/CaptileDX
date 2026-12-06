@@ -10,19 +10,24 @@
 ImFont* scoreDisplay = nullptr;
 ImFont* scoreChangeDisplay = nullptr;
 
+/*======== SCORE: SCORE =====================================================*/
+Score::Score() {
+    scoreDisp.color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
+    scoreDisp.text = "0";
+    scoreChangeDisp.text = "";
+}
+/*===========================================================================*/
+
+/*======== WITH_SEPARATORS ==================================================*/
 std::string with_separators(long long value) {
     std::ostringstream out;
     out.imbue(std::locale(""));  // Name available on your system
     out << std::fixed << value;
     return out.str();
 }
+/*===========================================================================*/
 
-Score::Score() {
-    scoreDisp.color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
-    scoreDisp.text = "0";
-    scoreChangeDisp.text = "";
-}
-
+/*======== SCORE: UPDATE ====================================================*/
 void Score::update(int newScore, int newScoreChange, double currentTime) {
     displayUntil = currentTime + 3.0f;
 
@@ -35,7 +40,9 @@ void Score::update(int newScore, int newScoreChange, double currentTime) {
         scoreChangeDisp.color = ImVec4(HEX2GLA(0xFF0000));  // TOML: colors/minusScore
     }
 }
+/*===========================================================================*/
 
+/*======== SCORE: DRAW ======================================================*/
 void Score::draw(double timer) {
     ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImDrawList* drawList = ImGui::GetForegroundDrawList();
@@ -70,3 +77,4 @@ void Score::draw(double timer) {
             scoreChangeDisp.text.c_str());
     }
 }
+/*===========================================================================*/

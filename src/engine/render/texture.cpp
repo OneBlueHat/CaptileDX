@@ -17,6 +17,7 @@
 
 /*===========================================================================*/
 
+/*======== TEXTURE: TEXTURE =================================================*/
 Texture::Texture(const std::string& path) {
     _path = path;
     _texID = SOIL_load_OGL_texture(
@@ -26,12 +27,16 @@ Texture::Texture(const std::string& path) {
         SOIL_FLAG_INVERT_Y | SOIL_FLAG_MIPMAPS);
     if (_texID == 0) throw std::runtime_error("Couldn't load the texture at " + path);
 }
+/*===========================================================================*/
 
+/*======== TEXTURE: ~ TEXTURE ===============================================*/
 Texture::~Texture() {
     glDeleteTextures(1, &_texID);
     _texID = 0;
 }
+/*===========================================================================*/
 
+/*======== TEXTURE: UPDATE TEX ==============================================*/
 void Texture::updateTex() {
     glBindTexture(GL_TEXTURE_2D, _texID);  // required to set params
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, _wrapModeS);
@@ -39,8 +44,13 @@ void Texture::updateTex() {
     glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, glm::value_ptr(_borderCol));
     glBindTexture(GL_TEXTURE_2D, 0); // Unbind the texture
 }
+/*===========================================================================*/
 
-// Validate a wrap mode
+/*======== VALIDATE =========================================================*/
+/// @brief Validates that a value is a supported OpenGL texture wrap mode.
+/// @param x Wrap mode enum value to validate.
+/// @param t Axis or parameter identifier character for error messages.
+/// @throws std::invalid_argument if `x` is not a valid OpenGL wrap mode.
 void validate(int x, char t) {
     if (!(
             x == GL_REPEAT ||
@@ -52,10 +62,9 @@ void validate(int x, char t) {
             std::to_string(x) +
             ") does not represent a valid OpenGL wrap mode!");
 }
+/*===========================================================================*/
 
-/*%%%TEXTURE: SET BOTH WRAP MODES%%%*/
-// Sets the wrap mode for the S and T individually.
-// @throws invalid_argument if not a valid wrap mode.
+/*======== TEXTURE: SET WRAP MODE ===========================================*/
 void Texture::setWrapMode(const int s, const int t) {
     validate(s, 's');
     validate(t, 't');
@@ -64,37 +73,31 @@ void Texture::setWrapMode(const int s, const int t) {
     _wrapModeT = t;
 }
 
-/*%%%TEXTURE: SET WRAP MODES UNIFORMALLY%%%*/
-// Sets the wrap mode for the S and T uniformally.
-// @throws invalid_argument if not a valid wrap mode.
 void Texture::setWrapMode(const int m) {
     validate(m, 'm');
 
     _wrapModeS = m;
     _wrapModeT = m;
 }
+/*===========================================================================*/
 
-/*%%%TEXTURE: SET WRAP MODE FOR S DIRECTION%%%*/
-// Sets the wrap mode for the S direction.
-// @throws invalid_argument if not a valid wrap mode.
+/*======== TEXTURE: SET WRAP MODE S =========================================*/
 void Texture::setWrapModeS(const int s) {
     validate(s, 's');
 
     _wrapModeS = s;
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%TEXTURE: SET WRAP MODE FOR T DIRECTION%%%*/
-// Sets the wrap mode for the T direction.
-// @throws invalid_argument if not a valid wrap mode.
+/*======== TEXTURE: SET WRAP MODE T =========================================*/
 void Texture::setWrapModeT(const int t) {
     validate(t, 't');
 
     _wrapModeT = t;
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%TEXTURE: SET BORDER COLOR OPAQUE%%%*/
+/*======== TEXTURE: SET BORDER COL ==========================================*/
 void Texture::setBorderCol(const glm::vec3& color) {
     _borderCol = glm::vec4(color, 1.0f);
 }
@@ -110,39 +113,34 @@ void Texture::setBorderCol(const float r, const float g, const float b) {
 void Texture::setBorderCol(const float r, const float g, const float b, const float a) {
     _borderCol = glm::vec4(r, g, b, a);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%TEXTURE: GET PATH%%%*/
-// Gets the path for this texture.
+/*======== TEXTURE: PATH ====================================================*/
 std::string Texture::path() const {
     return _path;
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%TEXTURE: GET COLOR%%%*/
-// Gets the border color for border clamp mode
+/*======== TEXTURE: BORDER COL ==============================================*/
 glm::vec4 Texture::borderCol() const {
     return _borderCol;
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%TEXTURE: GET TEXTURE ID%%%*/
-// Gets the texture ID
+/*======== TEXTURE: TEX ID ==================================================*/
 GLuint Texture::texID() const {
     return _texID;
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%TEXTURE: GET WRAP MODE S%%%*/
-// Gets the wrap mode for the S direction
+/*======== TEXTURE: WRAP MODE S =============================================*/
 int Texture::wrapModeS() const {
     return _wrapModeS;
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%TEXTURE: GET WRAP MODE T%%%*/
-// Gets the wrap mode for the T direction
+/*======== TEXTURE: WRAP MODE T =============================================*/
 int Texture::wrapModeT() const {
     return _wrapModeT;
 }
-/*%%%%%%*/
+/*===========================================================================*/

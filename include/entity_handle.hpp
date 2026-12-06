@@ -5,13 +5,20 @@
 #include <string>
 #include <limits>
 
+/*======== EXCEPTION: BAD HANDLE ============================================*/
+/// @brief Used in situations where an `EntityHandle` parameter could not be
+/// resolved
 class bad_handle : public std::runtime_error {
    public:
     explicit bad_handle(const std::string& message) : std::runtime_error(message) {};
 };
+/*===========================================================================*/
 
+/*======== ENTITY HANDLE ====================================================*/
+/// @brief Refers to an `Entity` in a `Scene`. Use with `Scene::get()` to get
+/// the referred `Entity`.
 struct EntityHandle {
-    // The magic number representing an invalid index number.
+    /// @brief The magic number representing an invalid index number.
     static constexpr std::uint32_t invalidSlot =
         std::numeric_limits<std::uint32_t>::max();
 
@@ -36,4 +43,4 @@ struct EntityHandle {
         return !(lhs == rhs);
     }
 };
-
+/*===========================================================================*/

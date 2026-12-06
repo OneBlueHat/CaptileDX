@@ -12,12 +12,6 @@
 /*===========================================================================*/
 
 /*======== SOUNDEFFECT: CONSTRUCTOR =========================================*/
-// @param name The name of the sound effect to be used when referencing this
-// `SoundEffect`
-// @param engine The `AudioEngine` each `SoundResource` should bind to
-// @param filePath The file to load. Supports WAV, FLAC, and MP3
-// @param poolSize The number of instances to be loaded to support multiple
-// copies of this sound to play and overlap.
 SoundEffect::SoundEffect(
     std::string name,
     ma_engine* engine,
@@ -53,9 +47,6 @@ SoundEffect::SoundEffect(
 /*===========================================================================*/
 
 /*======== SOUNDEFFECT: PLAY FROM START =====================================*/
-// Starts a SoundResource (if available) to play the sound.
-// @returns `true` if a `SoundResource` was found and able to start playing,
-// `false` if all `SoundResources` are busy or the one we chose failed to start
 bool SoundEffect::playFromStart(ma_engine* engine){
     for(int i = 0; i < _pool.size(); i++){
         if(_pool[i].isFinished()){
@@ -68,7 +59,6 @@ bool SoundEffect::playFromStart(ma_engine* engine){
 /*===========================================================================*/
 
 /*======== SOUNDEFFECT: STOP ALL SOUNDS =====================================*/
-// Stops all sounds from every `SoundResource`
 void SoundEffect::stopAll(){
     for(int i = 0; i < _pool.size(); i++){
         _pool[i].stop();
@@ -76,12 +66,13 @@ void SoundEffect::stopAll(){
 }
 /*===========================================================================*/
 
-/*======== SOUNDEFFECT: COMPARISON OPERATORS ================================*/
-//
+/*======== SOUNDEFFECT: RETURN NAME =========================================*/
 const std::string& SoundEffect::name() const {
     return _name;
 }
+/*===========================================================================*/
 
+/*======== SOUNDEFFECT: COMPARISON OPERATORS ================================*/
 bool SoundEffect::operator==(SoundEffect& that) const {
     return _name == that._name;
 }

@@ -15,7 +15,7 @@
 #include "light.hpp"
 /*===========================================================================*/
 
-/*%%%LITSHADER: CONSTRUCTOR%%%*/
+/*======== LITSHADER: CONSTRUCTOR ===========================================*/
 LitShader::LitShader(const char* v, const char* f) : Shader(v, f) {
     _mLoc = glGetUniformLocation(_vfProgLoc, "uM");
     _vLoc = glGetUniformLocation(_vfProgLoc, "uV");
@@ -33,9 +33,9 @@ LitShader::LitShader(const char* v, const char* f) : Shader(v, f) {
     _shineLoc = glGetUniformLocation(_vfProgLoc, "uShininess");
     _lPosLoc = glGetUniformLocation(_vfProgLoc, "uLight.position");
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%LITSHADER: SEND TEXTURE%%%*/
+/*======== LITSHADER: SEND TEXTURE ==========================================*/
 // Tell the GPU to use a texture.
 void LitShader::sendTex(GLuint texID) const {
     glUniform1i(_useTexLoc, (texID != 0) ? 1 : 0);
@@ -46,30 +46,30 @@ void LitShader::sendTex(GLuint texID) const {
         glUniform1i(_texLoc, 0);
     }
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%LITSHADER: SEND COLOR%%%*/
+/*======== LITSHADER: SEND COLOR ============================================*/
 // Send the desired color of an object to the GPU
 void LitShader::sendCol(const glm::vec3& color) const {
     glUniform3fv(_colLoc, 1, glm::value_ptr(color));
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%LITSHADER: SEND Normals%%%*/
+/*======== LITSHADER: SEND Normals ==========================================*/
 // Send Normals to the GPU
 void LitShader::sendN(const glm::mat3& n) const {
     glUniformMatrix3fv(_nLoc, 1, GL_FALSE, glm::value_ptr(n));
 };
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%LITSHADER: SEND LIGHT%%%*/
+/*======== LITSHADER: SEND LIGHT ============================================*/
 // Send a PointLight to the GPU
 void LitShader::sendLight(const PointLight& l, const glm::mat4& v) const {
     sendLight(l.pos(), l.amb(), l.diff(), l.spec(), v);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%LITSHADER: SEND LIGHT%%%*/
+/*======== LITSHADER: SEND LIGHT ============================================*/
 void LitShader::sendLight(
     const glm::vec3& pos,
     const glm::vec3& amb,
@@ -83,11 +83,11 @@ void LitShader::sendLight(
     glm::vec3 lightPosView = glm::vec3(view * glm::vec4(pos, 1.0f));
     glUniform3fv(_lPosLoc, 1, glm::value_ptr(lightPosView));
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%LITSHADER: SEND SHININESS%%%*/
+/*======== LITSHADER: SEND SHININESS ========================================*/
 // Send the shininess value of an object to the GPU.
 void LitShader::sendShine(const float s) const {
     glUniform1f(_shineLoc, s);
 }
-/*%%%%%%*/
+/*===========================================================================*/

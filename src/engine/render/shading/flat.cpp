@@ -15,15 +15,15 @@
 #include "light.hpp"
 /*===========================================================================*/
 
-/*%%%FLATSHADER: CONSTRUCTOR%%%*/
+/*======== FLATSHADER: CONSTRUCTOR ==========================================*/
 // New FlatShader
 FlatShader::FlatShader() : LitShader(FLAT_V, FLAT_F) {};
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%FLATSHADER: USE SHADER%%%*/
+/*======== FLATSHADER: USE SHADER ===========================================*/
 void FlatShader::use(const glm::mat4& proj, const glm::mat4& view) const {
     glUseProgram(_vfProgLoc);
     sendP(proj);
     sendV(view);
 }
-/*%%%%%%*/
+/*===========================================================================*/

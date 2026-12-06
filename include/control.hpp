@@ -21,7 +21,7 @@ class Camera;
 extern bool paused;
 extern bool pickedUpLight;
 
-/*======= CONTROL =====================================================*/
+/*======== CONTROL ==========================================================*/
 //Setup Controls
 void setControls(GLFWwindow* window);
 void setCamera(Camera* inCam);

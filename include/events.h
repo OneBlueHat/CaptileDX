@@ -1,7 +1,7 @@
 /* EVENT (Header) - Ethan Jones - CaptileDX
  * DESCRIPTION:
- * 
- * DEPENDENCIES: 
+ *
+ * DEPENDENCIES:
 */
 
 /*======== GUARDS ===========================================================*/
@@ -14,6 +14,8 @@
 /*======== HEADERS ==========================================================*/
 #include "eventpp/eventqueue.h"
 /*===========================================================================*/
+
+
 enum Events {
     FISH,
     EXPLODED,

@@ -32,22 +32,7 @@
 // public
 // ------------------------------------------------------------
 
-Object::~Object() {
-    glDeleteBuffers(1, &vboVertex);
-    glDeleteBuffers(1, &vboNormal);
-    glDeleteBuffers(1, &vboTexCoord);
-
-    glDeleteVertexArrays(1, &vao);
-
-    // The shader should not be deleted since it's shared. Other objects may be
-    // using it.
-
-    if (textureID) {
-        glDeleteTextures(1, &textureID);
-        textureID = 0;
-    }
-}
-
+/*======== OBJECT: OBJECT ===================================================*/
 Object::Object(const std::string& name, const std::string& objPath,
                const LitShader* inShader) : Entity::Entity(name) {
     shader = inShader;
@@ -77,7 +62,27 @@ Object::Object(const std::string& name, const std::string& objPath,
     setupBuffers();
     tex = std::make_shared<Texture>(tex_path);
 }
+/*===========================================================================*/
 
+/*======== OBJECT: ~ OBJECT =================================================*/
+Object::~Object() {
+    glDeleteBuffers(1, &vboVertex);
+    glDeleteBuffers(1, &vboNormal);
+    glDeleteBuffers(1, &vboTexCoord);
+
+    glDeleteVertexArrays(1, &vao);
+
+    // The shader should not be deleted since it's shared. Other objects may be
+    // using it.
+
+    if (textureID) {
+        glDeleteTextures(1, &textureID);
+        textureID = 0;
+    }
+}
+/*===========================================================================*/
+
+/*======== OBJECT: SET COLOR ================================================*/
 void Object::setColor(const glm::vec3& c) {
     color = c;
 }
@@ -85,7 +90,9 @@ void Object::setColor(const glm::vec3& c) {
 void Object::setColor(const float r, const float g, const float b) {
     color = glm::vec3(r, g, b);
 }
+/*===========================================================================*/
 
+/*======== OBJECT: DRAW =====================================================*/
 void Object::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
     shader->use(projection, view);
 
@@ -107,18 +114,24 @@ void Object::draw(double currentTime, const glm::mat4& view, const glm::mat4& pr
     glDrawArrays(GL_TRIANGLES, 0, numVertices);
     glBindVertexArray(0);
 }
+/*===========================================================================*/
 
+/*======== OBJECT: CLEANUP ==================================================*/
 void Object::cleanup() {
 }
+/*===========================================================================*/
 
+/*======== OBJECT: SET SHININESS ============================================*/
 void Object::setShininess(float s) {
     shininess = s;
 }
+/*===========================================================================*/
 
 // ------------------------------------------------------------
 // private – geometry
 // ------------------------------------------------------------
 
+/*======== OBJECT: LOAD OBJ =================================================*/
 bool Object::loadOBJ(const std::string& path) {
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
@@ -174,7 +187,9 @@ bool Object::loadOBJ(const std::string& path) {
     numVertices = static_cast<int>(vertices.size() / 3);
     return true;
 }
+/*===========================================================================*/
 
+/*======== OBJECT: SETUP BUFFERS ============================================*/
 void Object::setupBuffers() {
     // glGenVertexArrays(numVAOs, VAO);
     glGenVertexArrays(1, &vao);
@@ -214,3 +229,4 @@ void Object::setupBuffers() {
 
     glBindVertexArray(0);
 }
+/*===========================================================================*/
