@@ -24,8 +24,6 @@
 #include "object.hpp"
 #include "texture.hpp"
 
-#define TINYOBJLOADER_IMPLEMENTATION
-#define TINYOBJLOADER_DISABLE_FAST_FLOAT
 #include "tiny_obj_loader.h"
 
 // ------------------------------------------------------------
