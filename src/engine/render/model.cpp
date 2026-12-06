@@ -1,4 +1,4 @@
-/*%%%HEADERS%%%*/
+/*======== HEADERS ==========================================================*/
 #include "model.hpp"
 
 #include <GL/glew.h>
@@ -14,18 +14,18 @@
 #define TINYOBJLOADER_IMPLEMENTATION
 #define TINYOBJLOADER_DISABLE_FAST_FLOAT
 #include "tiny_obj_loader.h"
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%MODEL: CONSTRUCTOR%%%*/
+/*======== MODEL: CONSTRUCTOR ===============================================*/
 // This is mostly unmodified from the LoadObj function.
 Model::Model(const std::string& name, const std::string& path): name(name), path(path) {
     static_assert(sizeof(name) > 1, "Name must not be empty");
 
-    
-}
-/*%%%%%%*/
 
-/*%%%MODEL: DESTRUCTOR%%%*/
+}
+/*===========================================================================*/
+
+/*======== MODEL: DESTRUCTOR ================================================*/
 Model::~Model(){
     glDeleteBuffers(1, &_vboVert);
     glDeleteBuffers(1, &_vboNorm);
@@ -33,17 +33,17 @@ Model::~Model(){
 
     glDeleteVertexArrays(1, &_vao);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%MODEL: DRAW%%%*/
-void Model::drawModel(){
+/*======== MODEL: DRAW ======================================================*/
+void Model::drawModel() const{
     glBindVertexArray(_vao);
     glDrawArrays(GL_TRIANGLES, 0, _size);
     glBindVertexArray(0);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%MODEL: LOAD OBJECT%%%*/
+/*======== MODEL: LOAD OBJECT ===============================================*/
 void Model::_load(){
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
@@ -98,9 +98,9 @@ void Model::_load(){
 
     _size = static_cast<int>(_verts.size() / 3);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%MODEL: BIND TO GL%%%*/
+/*======== MODEL: BIND TO GL ================================================*/
 void Model::_bind() {
     // glGenVertexArrays(numVAOs, VAO);
     glGenVertexArrays(1, &_vao);
@@ -140,4 +140,4 @@ void Model::_bind() {
 
     glBindVertexArray(0);
 }
-/*%%%%%%*/
+/*===========================================================================*/

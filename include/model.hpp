@@ -51,7 +51,7 @@ class Model {
     /// @brief Instructs GL to draw this model.
     /// @important Make sure you have provided your shader and matrix
     /// parameters before drawing.
-    void drawModel();
+    void drawModel() const;
     /*-----------------------------------------------------------------------*/
 
     /*-------- DISABLE COPYING ----------------------------------------------*/
