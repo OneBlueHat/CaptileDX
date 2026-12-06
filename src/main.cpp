@@ -9,10 +9,9 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <memory>
-#include <string>
 #include <random>
+#include <string>
 
-#include "ui.hpp"
 #include "animation.hpp"
 #include "audioengine.hpp"
 #include "backends/imgui_impl_glfw.h"
@@ -21,17 +20,19 @@
 #include "color.h"
 #include "control.hpp"
 #include "entity.hpp"
+#include "eventpp/eventqueue.h"
+#include "fishmageddon.hpp"
 #include "imgui.h"
 #include "inits.h"
+#include "model.hpp"
 #include "object.hpp"
-#include "eventpp/eventqueue.h"
 #include "shader.hpp"
-#include "fishinator.h"
+#include "ui.hpp"
 
 /*======== GLOBALS ==========================================================*/
 std::shared_ptr<AudioEngine> audio;
 
-std::unique_ptr<Fishinator> fish;
+std::unique_ptr<Fishmageddon> fish;
 /*===========================================================================*/
 
 /*======== INITIALIZE OPENGL ================================================*/
@@ -46,7 +47,6 @@ void init(GLFWwindow* window) {
     glDepthFunc(GL_LEQUAL);
     shaderRegistry.loadShaders();
 
-
     audio = std::make_shared<AudioEngine>();
 
     IMGUI_CHECKVERSION();
@@ -57,19 +57,17 @@ void init(GLFWwindow* window) {
     ImGui_ImplOpenGL3_Init("#version 410 core");
     loadFonts();
 
-    fish = std::make_unique<Fishinator>(audio);
+    fish = std::make_unique<Fishmageddon>(audio);
 
     setCamera(&fish->cam);
 }
 /*===========================================================================*/
 void imguiDisp(GLFWwindow* window) {
-
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
     ImGuiViewport* viewport = ImGui::GetMainViewport();
-
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -125,20 +123,12 @@ int main() {
         fish->flushCreateRequests();
         fish->flushDestroyRequests();
         display(window, currentFrame, &fish->cam);
-        frameDispatch(window,delta);
+        frameDispatch(window, delta);
         imguiDisp(window);
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
     /*-----------------------------------------------------------------------*/
-
-    /*======== TEST MRWORLDEXPLODEY =========================================*/
-    MrWorldExplodey* theboye = new MrWorldExplodey(audio);
-    theboye->flushCreateRequests();
-    theboye->flushDestroyRequests();
-    theboye->logic(0,0);
-    delete theboye;
-    eventQueue.process();
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/
     ImGui_ImplOpenGL3_Shutdown();

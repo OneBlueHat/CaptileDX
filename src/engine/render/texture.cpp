@@ -18,7 +18,7 @@
 /*===========================================================================*/
 
 /*======== TEXTURE: TEXTURE =================================================*/
-Texture::Texture(const std::string& path) {
+Texture::Texture(const std::string& name, const std::string& path) : name(name) {
     _path = path;
     _texID = SOIL_load_OGL_texture(
         path.c_str(),

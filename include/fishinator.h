@@ -1,6 +1,7 @@
 #pragma once
 
 #include "entity.hpp"
+#include "model_registry.hpp"
 #include "audioengine.hpp"
 #include "object.hpp"
 #include "camera.hpp"
@@ -11,7 +12,7 @@ class FishBall : public Object{
     float spawnTime;
     glm::vec3 direction;
     public:
-    FishBall(double spawnT): Object("unnamed FishBall", "../models/sphere.obj",shaderRegistry.phongShader.get(),"../models/tamos.png"){
+    FishBall(double spawnT): Object("unnamed FishBall", "sphere",shaderRegistry.phongShader.get(),"../models/tamos.png"){
         setShininess(100.0f);
         direction = glm::vec3(
             static_cast <float> (rand()) / static_cast <float> (RAND_MAX),
@@ -38,7 +39,7 @@ class FishBall : public Object{
 class FishCube : public Object{
     float next = 0.0f;
     public:
-    FishCube(): Object("unnamed FishCube", "../models/tamosCube.obj", shaderRegistry.phongShader.get(), "../models/tamos.png"){
+    FishCube(): Object("unnamed FishCube", "cube", shaderRegistry.phongShader.get(), "../models/tamos.png"){
         setShininess(100);
     }
 
@@ -81,6 +82,9 @@ class Fishinator : public Scene{
     Camera cam;
     PointLight l;
     Fishinator(std::shared_ptr<AudioEngine> audio) : Scene(audio){
+        modelRegistry.registerModel("cube","../models/tamosCube.obj");
+        modelRegistry.registerModel("sphere","../models/sphere.obj");
+
         _audioEngine->registerEffect("fish", "/home/LaserBread/Music/Soundboard/Fish.mp3", 1);
         create<FishCube>();
         create<MrExplodey>();
