@@ -130,6 +130,14 @@ int main() {
         glfwPollEvents();
     }
     /*-----------------------------------------------------------------------*/
+    
+    /*%%%TEST MRWORLDEXPLODEY%%%*/
+    MrWorldExplodey* theboye = new MrWorldExplodey(audio);
+    theboye->flushCreateRequests();
+    theboye->flushDestroyRequests();
+    theboye->logic(0,0);
+    delete theboye;
+    eventQueue.process();
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/
     ImGui_ImplOpenGL3_Shutdown();

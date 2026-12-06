@@ -22,8 +22,8 @@
 #include <string>
 #include <vector>
 
-#include "events.h"
 #include "entity_handle.hpp"
+#include "events.h"
 #include "light.hpp"
 #include "ui.hpp"
 /*===========================================================================*/
@@ -51,6 +51,8 @@ class Scene {
         EntityHandle parent;
     };
 
+    std::shared_ptr<int> _aliveToken = std::make_shared<int>(1);
+
     /*-------- MEMBER VARIABLES ---------------------------------------------*/
    private:
     std::vector<Slot> _slots;
@@ -66,6 +68,28 @@ class Scene {
     HUD* hud = nullptr;
 
     bool shouldUnload = false;  // Set to true when the scene should unload.
+
+    template <typename ArgsT>
+    void subscribeEvent(Events type, std::function<void(const ArgsT&)> callback) {
+        std::weak_ptr<int> weakAlive = _aliveToken;
+
+        eventQueue.appendListener(
+            type,
+            [weakAlive, cb = std::move(callback)](const std::shared_ptr<const EventArgs>& args) {
+                // If the Scene has already been destroyed, do nothing.
+                auto guard = weakAlive.lock();
+                if (!guard) {
+                    return;
+                }
+
+                const auto typedArgs = std::dynamic_pointer_cast<const ArgsT>(args);
+                if (!typedArgs) {
+                    return;
+                }
+
+                cb(*typedArgs);
+            });
+    };
     /*-----------------------------------------------------------------------*/
 
     /*-------- MEMBER FUNCTION PROTOTYPES -----------------------------------*/

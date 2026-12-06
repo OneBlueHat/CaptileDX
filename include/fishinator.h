@@ -74,6 +74,9 @@ class MrExplodey : public Entity{
 };
 
 class Fishinator : public Scene{
+    void event_exploded(EventExplode fish){
+        std::cout << "Welp, there he goes!" << std::endl;
+    };
     public:
     Camera cam;
     PointLight l;
@@ -81,5 +84,27 @@ class Fishinator : public Scene{
         _audioEngine->registerEffect("fish", "/home/LaserBread/Music/Soundboard/Fish.mp3", 1);
         create<FishCube>();
         create<MrExplodey>();
+
+        subscribeEvent<EventExplode>(EXPLODED, [this](const EventExplode& ev){
+            event_exploded(ev);
+        });
+    };
+};
+
+// A Scene that immediately deletes itelf to test how the queue handles Scene transitions
+class MrWorldExplodey : public Scene{
+    void event_exploded(EventExplode fish){
+        std::cout << "Welp, there he goes!" << std::endl;
+    };
+
+    public:
+    Camera cam;
+    PointLight l;
+    MrWorldExplodey(std::shared_ptr<AudioEngine> audio) : Scene(audio){
+        create<MrExplodey>();
+
+        subscribeEvent<EventExplode>(EXPLODED, [this](const EventExplode& ev){
+            event_exploded(ev);
+        });
     };
 };
