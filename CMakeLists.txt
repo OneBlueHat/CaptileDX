@@ -152,13 +152,14 @@ add_executable(${CAPTILE_EXECUTABLE_TARGET}
     src/engine/core/audio/soundeffect.cpp
     src/engine/core/audio/soundresource.cpp
     src/engine/object/entity.cpp
-    src/engine/core/ui.cpp
     src/engine/object/scene.cpp
     src/engine/log.cpp
     src/engine/core/event.cpp
     src/engine/render/model.cpp
     src/engine/render/model_registry.cpp
     src/engine/render/texture_registry.cpp
+    src/game/captile_game.cpp
+    src/game/captilegameui.cpp
 )
 set_target_properties(${CAPTILE_EXECUTABLE_TARGET} PROPERTIES
     OUTPUT_NAME "captile_dx"

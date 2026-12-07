@@ -51,27 +51,12 @@ struct Button {
 };
 /*===========================================================================*/
 
-/*======== SCORE ============================================================*/
-/// @brief Displays the player's score.
-class Score {
-   private:
-    Text scoreDisp;  //!< The player's current score.
-    Text scoreChangeDisp; //!< The change in points to be displayed when score
-                          //!< changes
-    double displayUntil; ///! Timestamp to stop showing the score change text
-
-   public:
-    Score();
-    void update(int newScore, int newScoreChange, double currentTime);
-
-    void draw(double currentTime);
-};
-/*===========================================================================*/
-
 /// @brief In order to pass any amount and any kind of argument to a function,
 /// we have to use this struct, which can then be downcasted into every HUD element.
 /// This is really ugly, but I really don't know of a better way.
-struct DrawArgs {};
+struct DrawArgs {
+    virtual ~DrawArgs() = default;
+};
 
 /// @brief A HUD belongs to a Scene and acts as the Scene's interface displayer
 /// Each scene has its own unique HUD dictating how it is drawn.
