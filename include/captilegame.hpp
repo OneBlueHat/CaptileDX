@@ -1,6 +1,17 @@
 #pragma once
 
 #include "entity.hpp"
+#include "light.hpp"
+#include "camera.hpp"
+
+/// @brief Crystals for the cave.
+class Crystals : public Object{
+    public:
+    Crystals() : Object("crystals", shaderRegistry.phongShader.get(), "crystals"){
+        setShininess(150);
+    };
+    
+};
 
 #define BLANK -1
 #define NUM_BLANKS 4
@@ -10,7 +21,7 @@
 #define BOMB_RATIO /*1 in */ 16   // How likely a tile is to roll a bomb.
 #define BOMB_SCORE_PENALTY 5000   // How many points the player loses for bombs.
 #define BOMB_TIME_PENALTY 3.0     // How much time the player loses for bombs (s).
-#define REROLL_RATIO /*1 in */ 6  // How likely a tile is to reroll its value.
+#define REROLL_RATIO /*1 in */ 12  // How likely a tile is to reroll its value.
 #define randInt(min, max) (rand() % (max - min + 1) + min)
 #define randChance(chance) ((rand() % chance) == 0)
 #define isBlank(i) (i < 0)
@@ -28,6 +39,10 @@ class CaptileGame : public Scene {
     double refreshTimer = REFRESH_DELAY;
 
     bool flag_pressed;  //!< Should we ignore future click events?
+
+   public:
+    Camera cam;
+    PointLight l;
     /*=======================================================================*/
 
     /*======== MEMBER FUNCTIONS =============================================*/

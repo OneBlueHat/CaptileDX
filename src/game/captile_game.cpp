@@ -4,7 +4,11 @@
 
 #include <iostream>
 
+#include "model_registry.hpp"
+#include "texture_registry.hpp"
+#include "shader.hpp"
 #include "audioengine.hpp"
+#include "object.hpp"
 #include "captilegame.hpp"
 #include "captilegameui.hpp"
 #include "entity.hpp"
@@ -40,7 +44,7 @@ CaptileGame::CaptileGame(std::shared_ptr<AudioEngine> audio) : Scene(audio) {
     audio->registerEffect("game_end", "assets/snd/end.wav", 1);
 
     audio->registerEffect("music", "assets/snd/pioneers.mp3", 1);
-
+    createBG();
     subscribeEvent<EventScore>(SCORE, [this](const EventScore& ev) {
         switch (ev.size) {
             case EventScore::SMALL:
@@ -63,6 +67,12 @@ CaptileGame::CaptileGame(std::shared_ptr<AudioEngine> audio) : Scene(audio) {
     });
 }
 /*%%%%%%*/
+
+void CaptileGame::createBG(){
+    modelRegistry.registerModel("crystals","assets/mdl/crystals.obj");
+    textureRegistry.registerTexture("crystals","assets/tex/crystal-cluster_body_basecolor.jpg");
+    create<Crystals>();
+}
 
 /*%%%CAPTILE GAME: DESTRUCTOR%%%*/
 CaptileGame::~CaptileGame() {
@@ -245,6 +255,7 @@ void CaptileGame::drawHud(double time) {
 /*%%%CAPTILE GAME: MY LOGIC%%%*/
 void CaptileGame::myLogic(double time, double delta) {
     refreshTimer -= delta;
+    timer -= delta;
     if (refreshTimer <= 0) {
         randomize();
         refreshTimer = REFRESH_DELAY;
