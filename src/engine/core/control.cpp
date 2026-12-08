@@ -90,10 +90,13 @@ void eventDispatch(
                 break;
             /*-------- DUMP POSITION AND FACING -----------------------------*/
             case GLFW_KEY_X:
-                std::cout << "Position: " << cam->getPos().x << ", " << cam->getPos().y << ", " << cam->getPos().z << std::endl
-                          << "Facing: " << cam->getDirect().x << ", " << cam->getDirect().y << ", " << cam->getDirect().z << std::endl;
+                if (cam)
+                    std::cout << "Position: " << cam->getPos().x << ", " << cam->getPos().y << ", " << cam->getPos().z << std::endl
+                              << "Facing: " << cam->getDirect().x << ", " << cam->getDirect().y << ", " << cam->getDirect().z << std::endl;
+                else
+                    std::cout << "No Camera" << std::endl;
                 break;
-            /*---------------------------------------------------------------*/
+                /*---------------------------------------------------------------*/
         }
 }
 /*===========================================================================*/
@@ -124,25 +127,27 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn) {
     yoffset *= mouseSensitivity;
     cam->rotate(xoffset, yoffset);
 }
+/*%%%%%%*/
 
 /*======== FRAME DISPATCH ===================================================*/
 // Stuff to be run every frame.
 void frameDispatch(GLFWwindow* window, float delta) {
     /*-------- SPRINT WHEN SHIFT IS HELD ------------------------------------*/
-    cam->speed = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) ? 6.0f : 2.5f;
+    if (cam)
+        cam->speed = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) ? 6.0f : 2.5f;
     /*-----------------------------------------------------------------------*/
 
     /*-------- MOVE WITH WASD -----------------------------------------------*/
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+    if (cam && glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
         cam->pos += delta * cam->speed * cam->direct;
     }
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+    if (cam && glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
         cam->pos -= delta * cam->speed * cam->direct;
     }
-    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+    if (cam && glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
         cam->pos -= glm::normalize(glm::cross(cam->direct, cam->up)) * cam->speed * delta;
     }
-    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+    if (cam && glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
         cam->pos += glm::normalize(glm::cross(cam->direct, cam->up)) * cam->speed * delta;
     }
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
@@ -151,8 +156,6 @@ void frameDispatch(GLFWwindow* window, float delta) {
         eventQueue.enqueue(FISH, std::make_shared<const EventFishTost>(1));
     }
     /*-----------------------------------------------------------------------*/
-
-
 }
 /*===========================================================================*/
 

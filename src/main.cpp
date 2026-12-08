@@ -21,18 +21,18 @@
 #include "control.hpp"
 #include "entity.hpp"
 #include "eventpp/eventqueue.h"
-#include "fishmageddon.hpp"
 #include "imgui.h"
 #include "inits.h"
 #include "model.hpp"
 #include "object.hpp"
 #include "shader.hpp"
 #include "ui.hpp"
+#include "captilegame.hpp"
 
 /*======== GLOBALS ==========================================================*/
 std::shared_ptr<AudioEngine> audio;
 
-std::unique_ptr<Fishmageddon> fish;
+std::unique_ptr<CaptileGame> fish;
 /*===========================================================================*/
 
 /*======== INITIALIZE OPENGL ================================================*/
@@ -58,17 +58,16 @@ void init(GLFWwindow* window) {
     ImGui_ImplOpenGL3_Init("#version 410 core");
     loadFonts();
 
-    fish = std::make_unique<Fishmageddon>(audio);
+    fish = std::make_unique<CaptileGame>(audio);
 
-    setCamera(&fish->cam);
 }
 /*===========================================================================*/
-void imguiDisp(GLFWwindow* window) {
+void imguiDisp(GLFWwindow* window, double frame) {
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    fish->drawHud(frame);
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -113,6 +112,8 @@ int main() {
     glfwSwapInterval(1);             // enables Vsync3
 
     init(window);
+
+    setCamera(&fish->cam);
     /*-------- RUN PROGRAM --------------------------------------------------*/
     fish->flushCreateRequests();
 
@@ -124,12 +125,13 @@ int main() {
         fish->logic(currentFrame, delta);
         fish->flushCreateRequests();
         fish->flushDestroyRequests();
-        display(window, currentFrame, &fish->cam);
+        display(window,currentFrame,nullptr);
+        imguiDisp(window, currentFrame);
         frameDispatch(window, delta);
-        imguiDisp(window);
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
+    fish.reset();
     /*-----------------------------------------------------------------------*/
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/

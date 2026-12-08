@@ -48,7 +48,7 @@ class Scene {
     };
     /*-----------------------------------------------------------------------*/
 
-    /*======== CREATUIoN REQUEST ============================================*/
+    /*======== CREATUION REQUEST ============================================*/
     /// @brief A request to create an `Entity`, and optionally which parent to
     /// give it to.
     struct CreationRequest {
@@ -90,6 +90,7 @@ class Scene {
     void _destroy(EntityHandle handle);
 
    protected:
+
     /// @brief Constructs a named `Scene` with an `AudioEngine` reference.
     /// @param name Name of the `Scene`.
     /// @param audioEngine Shared pointer to the `AudioEngine`.
@@ -121,6 +122,11 @@ class Scene {
             });
         _subscriptions.push_back({type, eventHandle});
     };
+
+    /// @brief A `Scene`'s own internal logic to be run every frame.
+    /// @param time Global timer
+    /// @param delta Frame delta
+    virtual void myLogic(double time, double delta) {};
 
    public:
     /// @brief Gets the number of active `Entity`s in the scene.

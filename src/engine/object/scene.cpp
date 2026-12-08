@@ -8,9 +8,9 @@
 #include <iostream>
 #include <utility>
 
-#include "log.h"
-#include "entity_handle.hpp"
 #include "entity.hpp"
+#include "entity_handle.hpp"
+#include "log.h"
 #include "ui.hpp"
 /*===========================================================================*/
 
@@ -46,8 +46,8 @@ Scene::~Scene() {
     /*-----------------------------------------------------------------------*/
 
     /*-------- REMOVE SUBSCRIPTIONS -----------------------------------------*/
-    for(EventSubscription& sub : _subscriptions){
-        eventQueue.removeListener(sub.type,sub.handle);
+    for (EventSubscription& sub : _subscriptions) {
+        eventQueue.removeListener(sub.type, sub.handle);
     }
     /*-----------------------------------------------------------------------*/
 }
@@ -83,7 +83,7 @@ EntityHandle Scene::add(std::unique_ptr<Entity> entity,
     if (parent) {
         get(parent)->_children.push_back(handle);
         Log::entityCreated(handle, parent, this);
-    } else{
+    } else {
         _roots.push_back(handle);
         Log::entityCreated(handle, this);
     }
@@ -201,12 +201,12 @@ void Scene::_destroy(EntityHandle handle) {
         // Remove from the roots list.
         parentList->erase(childListing);
 
-        Log::entityDeparented(name,assert_get(target->_parent)->name);
+        Log::entityDeparented(name, assert_get(target->_parent)->name);
     }
     /*-----------------------------------------------------------------------*/
 
     /*-------- DELETE ENTITY ------------------------------------------------*/
-    Log::entityDestroyed(handle,this);
+    Log::entityDestroyed(handle, this);
     _slots.at(handle.slot).entity.reset();
     _size--;
     /*-----------------------------------------------------------------------*/
@@ -262,6 +262,7 @@ void Scene::logic(double time, double delta) {
         Entity* ent = assert_get(handle);
         ent->_do_logic(time, delta);
     }
+    myLogic(time, delta);
 }
 /*===========================================================================*/
 

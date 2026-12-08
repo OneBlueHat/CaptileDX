@@ -1,0 +1,12 @@
+# Blender 5.2.4 LTS MTL File: 'cave.blend'
+# www.blender.org
+
+newmtl Material_1
+Ns 10.000005
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 0.033105 0.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.213183 0.002405 0.000000
+Ni 1.500000
+d 0.920000
+illum 9

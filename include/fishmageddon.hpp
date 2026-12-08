@@ -1,5 +1,4 @@
-#include <iostream>
-
+/*
 #include "audioengine.hpp"
 #include "camera.hpp"
 #include "entity.hpp"
@@ -115,3 +114,4 @@ class Fishmageddon : public Scene {
         create<FishCube>();
     };
 };
+*/
