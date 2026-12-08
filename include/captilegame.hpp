@@ -10,7 +10,7 @@ class Crystals : public Object{
     Crystals() : Object("crystals", shaderRegistry.phongShader.get(), "crystals"){
         setShininess(150);
     };
-    
+
 };
 
 #define BLANK -1

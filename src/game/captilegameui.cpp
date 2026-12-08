@@ -97,7 +97,7 @@ void CaptileGameHUD::draw(double currentTime, DrawArgs& args) {
     }
 
     score.draw(currentTime);
-
+    time.draw(currentTime,gameArgs.timeleft);
     ImGui::End();
 }
 
@@ -170,5 +170,58 @@ void Score::draw(double timer) {
             ImVec2(centerX - changeSize.x * 0.5f, topY + scoreSize.y),
             ImGui::ColorConvertFloat4ToU32(fadedColor),
             scoreChangeDisp.text.c_str());
+    }
+}
+
+Timer::Timer() {
+    timeDisp.color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
+    timeDisp.text = "0";
+    timeChangeDisp.text = "";
+}
+
+void Timer::draw(double currentTime, double gameTimer) {
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImDrawList* drawList = ImGui::GetForegroundDrawList();
+
+    constexpr float kBottomMargin = 8.0f;
+    const float centerX = viewport->Pos.x + viewport->Size.x * 0.5f;
+    const float bottomY = viewport->Pos.y + viewport->Size.y - kBottomMargin;
+
+    const std::string timerText = std::to_string(gameTimer);
+
+    ImGui::PushFont(fonts.scoreDisplay);
+    const float scoreFontSize = ImGui::GetFontSize();
+    const ImVec2 scoreSize = ImGui::CalcTextSize(timerText.c_str());
+    ImGui::PopFont();
+
+    const float mainTextY = bottomY - scoreSize.y;
+    drawList->AddText(
+        fonts.scoreDisplay,
+        scoreFontSize,
+        ImVec2(centerX - scoreSize.x * 0.5f, mainTextY),
+        IM_COL32_WHITE,
+        timerText.c_str());
+
+    if (currentTime < displayUntil && !timeChangeDisp.text.empty()) {
+        constexpr double kFadeDuration = 0.5;
+        const double remaining = displayUntil - currentTime;
+        const float fadeAlpha = static_cast<float>(
+            std::clamp(remaining / kFadeDuration, 0.0, 1.0));
+
+        ImVec4 fadedColor = timeChangeDisp.color;
+        fadedColor.w *= fadeAlpha;
+
+        ImGui::PushFont(fonts.scoreChangeDisplay);
+        const float changeFontSize = ImGui::GetFontSize();
+        const ImVec2 changeSize =
+            ImGui::CalcTextSize(timeChangeDisp.text.c_str());
+        ImGui::PopFont();
+
+        drawList->AddText(
+            fonts.scoreChangeDisplay,
+            changeFontSize,
+            ImVec2(centerX - changeSize.x * 0.5f, bottomY),
+            ImGui::ColorConvertFloat4ToU32(fadedColor),
+            timeChangeDisp.text.c_str());
     }
 }

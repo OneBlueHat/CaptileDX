@@ -31,12 +31,25 @@ struct GameHUDArgs : public DrawArgs {
 };
 /*%%%%%%*/
 
+class Timer {
+    Text timeDisp;        //!< The player's current score.
+    Text timeChangeDisp;  //!< The change in points to be displayed when score
+                           //!< changes
+    double displayUntil;   ///! Timestamp to stop showing the score change text
+
+   public:
+    Timer();
+    void update(int newScoreChange, double currentTime);
+
+    void draw(double currentTime, double timeleft);
+};
+
 /*%%%GAME BOARD%%%*/
 class CaptileGameHUD : public HUD {
    public:
     Tile tiles[5][5];
     Score score;
-    Text timer;
+    Timer time;
 
     CaptileGameHUD();
 
