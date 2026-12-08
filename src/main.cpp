@@ -17,6 +17,7 @@
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
 #include "camera.hpp"
+#include "captilegame.hpp"
 #include "color.h"
 #include "control.hpp"
 #include "entity.hpp"
@@ -27,7 +28,6 @@
 #include "object.hpp"
 #include "shader.hpp"
 #include "ui.hpp"
-#include "captilegame.hpp"
 
 /*======== GLOBALS ==========================================================*/
 std::shared_ptr<AudioEngine> audio;
@@ -59,7 +59,6 @@ void init(GLFWwindow* window) {
     loadFonts();
 
     fish = std::make_unique<CaptileGame>(audio);
-
 }
 /*===========================================================================*/
 void imguiDisp(GLFWwindow* window, double frame) {
@@ -118,17 +117,19 @@ int main() {
     fish->flushCreateRequests();
 
     while (!glfwWindowShouldClose(window)) {
-        float currentFrame = static_cast<float>(glfwGetTime());
-        delta = currentFrame - lastFrame;
-        lastFrame = currentFrame;
-        eventQueue.process();
-        fish->logic(currentFrame, delta);
-        fish->flushCreateRequests();
-        fish->flushDestroyRequests();
-        display(window,currentFrame,nullptr);
-        imguiDisp(window, currentFrame);
+        if (!paused) {
+            float currentFrame = static_cast<float>(getTime());
+            delta = currentFrame - lastFrame;
+            lastFrame = currentFrame;
+            eventQueue.process();
+            fish->logic(currentFrame, delta);
+            fish->flushCreateRequests();
+            fish->flushDestroyRequests();
+            display(window, currentFrame, nullptr);
+            if (!hideHUD) imguiDisp(window, currentFrame);
+        }
         frameDispatch(window, delta);
-        glfwSwapBuffers(window);
+        if(!paused) glfwSwapBuffers(window);
         glfwPollEvents();
     }
     fish.reset();

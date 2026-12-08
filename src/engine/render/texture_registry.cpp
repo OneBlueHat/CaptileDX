@@ -14,10 +14,10 @@
 TextureRegistry textureRegistry;
 /*===========================================================================*/
 
-/*======== TEXTURE REGISTRY: REGISTER EFFECT ================================*/
+/*======== TEXTURE REGISTRY: REGISTER TEXTURE ===============================*/
 bool TextureRegistry::registerTexture(const std::string& name, const std::string& path) {
-    auto byName = [](const std::shared_ptr<const Texture>& model, const std::string& targetName) {
-        return model->name < targetName;
+    auto byName = [](const std::shared_ptr<const Texture>& tex, const std::string& targetName) {
+        return tex->name < targetName;
     };
 
     auto it = std::lower_bound(_texs.begin(), _texs.end(), name, byName);
@@ -27,13 +27,32 @@ bool TextureRegistry::registerTexture(const std::string& name, const std::string
         return false;
     }
 
-    _texs.push_back(std::make_shared<Texture>(name, path));
-    std::sort(_texs.begin(), _texs.end(),
-              [](const std::shared_ptr<const Texture>& a, const std::shared_ptr<const Texture>& b) {
-                  return a->name < b->name;
-              });
-
+    _texs.insert(it, std::make_shared<Texture>(name, path));
     return true;
+}
+
+bool TextureRegistry::registerTexture(const std::string& name, const std::string& path, int s, int t) {
+    auto byName = [](const std::shared_ptr<const Texture>& tex, const std::string& targetName) {
+        return tex->name < targetName;
+    };
+
+    auto it = std::lower_bound(_texs.begin(), _texs.end(), name, byName);
+
+    // Duplicate name already exists
+    if (it != _texs.end() && (*it)->name == name) {
+        return false;
+    }
+
+    auto tex = std::make_shared<Texture>(name, path);
+    tex->setWrapMode(s, t);
+    tex->updateTex();
+
+    _texs.insert(it, tex);
+    return true;
+}
+
+bool TextureRegistry::registerTexture(const std::string& name, const std::string& path, int wrapMode) {
+    return registerTexture(name, path, wrapMode, wrapMode);
 }
 /*===========================================================================*/
 

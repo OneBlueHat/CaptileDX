@@ -40,7 +40,7 @@ class PointLight {
     private:
     /*-------- MEMBER VARIABLES ---------------------------------------------*/
     /// @brief Position of the light in world space.
-    glm::vec3 _pos{0.0f, 0.0f, 0.0f};
+    glm::vec3 _pos{-1.64355, 0.925622, 0.235682};
     /// @brief Ambient color intensity of the light.
     glm::vec3 _amb{0.15f, 0.15f, 0.15f};
     /// @brief Diffuse color intensity of the light.
@@ -48,7 +48,7 @@ class PointLight {
     /// @brief Specular color intensity of the light.
     glm::vec3 _spec{1.0f, 1.0f, 1.0f};
     /// @brief Attenuation of the light.
-    glm::vec3 _att{ 0.5f, 0.03f, 0.003f };
+    glm::vec3 _att{ 0.6f, 0.03f, 0.003f };
     /*-----------------------------------------------------------------------*/
 
    public:

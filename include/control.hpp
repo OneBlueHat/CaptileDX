@@ -19,7 +19,7 @@ struct GLFWwindow;
 class Camera;
 /*===========================================================================*/
 extern bool paused;
-extern bool pickedUpLight;
+extern bool hideHUD;
 
 /*======== CONTROL ==========================================================*/
 //Setup Controls

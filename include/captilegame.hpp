@@ -78,7 +78,6 @@ class Clownfish : public AnimatedObj {
 };
 
 class Turtle : public AnimatedObj {
-    float deg = 0;
 
    public:
     Turtle();
@@ -93,14 +92,14 @@ class Turtle : public AnimatedObj {
         setMultiplier(frameDelta);
         resetTransform();
         // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        matRotate(20 * speedMultiplier * static_cast<float>(currentTime), glm::normalize(glm::vec3({0.0, 0.0, 1.0})));
         matTranslate({0.0f, 1.8f, 0.0f});
-        deg += 20 * speedMultiplier * static_cast<float>(frameDelta);
-        matRotate(deg, {-42.0, -6.9f, 62.1f});
+
+
     }
 };
 
 class UtahTeapot : public AnimatedObj {
-    float deg = 0.0f;
 
    public:
     UtahTeapot();
@@ -109,9 +108,10 @@ class UtahTeapot : public AnimatedObj {
         setMultiplier(frameDelta);
         resetTransform();
         // Apply rotation around the Y-axis scaled by the current speedMultiplier
+
+        matRotate(20 * speedMultiplier * static_cast<float>(currentTime), glm::normalize(glm::vec3({0.0, 0.0, 1.0})));
         matTranslate({0.0f, 1.4f, 0.0f});
-        deg += 20 * speedMultiplier * static_cast<float>(frameDelta);
-        matRotate(deg, {0.5, 30.0f, -5.0f});
+
     }
 };
 
@@ -129,13 +129,13 @@ class Sphere2 : public AnimatedObj {
 
     void logic(double currentTime, double frameDelta) override {
         setMultiplier(frameDelta);
-        if (getAbsPos().x > 2)
+        if (getAbsPos().x > 0.5)
             back = true;
-        if (getAbsPos().x < -2)
+        if (getAbsPos().x < -0.5)
             back = false;
 
         // Apply event-controlled speed to the object's horizontal motion.
-        moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta));
+        moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta)/6.665f);
     }
 };
 
@@ -153,13 +153,13 @@ class Sphere1 : public AnimatedObj {
 
     void logic(double currentTime, double frameDelta) override {
         setMultiplier(frameDelta);
-        if (getAbsPos().x > 2)
+        if (getAbsPos().x > 0.5)
             back = true;
-        if (getAbsPos().x < -2)
+        if (getAbsPos().x < -0.5)
             back = false;
 
         // Apply event-controlled speed to the object's horizontal motion.
-        moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta));
+        moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta)/6.665f);
     }
 };
 
@@ -189,9 +189,9 @@ class DragonEgg : public AnimatedObj {
 #define BOMB_RATIO /*1 in */ 16   // How likely a tile is to roll a bomb.
 #define BOMB_SCORE_PENALTY 5000   // How many points the player loses for bombs.
 #define BOMB_TIME_PENALTY 3.0     // How much time the player loses for bombs (s).
-#define REROLL_RATIO /*1 in */ 6  // How likely a tile is to reroll its value.
+#define REROLL_RATIO /*1 in */ 9  // How likely a tile is to reroll its value.
 #define isBlank(i) (i < 0)
-#define REFRESH_DELAY 0.75
+#define REFRESH_DELAY 0.5
 
 int randInt(int min, int max);
 bool randChance(int chance);

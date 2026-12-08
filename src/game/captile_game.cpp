@@ -74,10 +74,10 @@ Rowboat::Rowboat() : Object("Rowboat", "boat", shaderRegistry.phongShader.get(),
     // Blender (-5.0249, -0.33578, -0.09679) -> Y-up (-5.0249, -0.09679, 0.33578)
     setPos(glm::vec3(-5.0249f, -0.09679f, 0.33578f));
     // Blender quat (w=0.562, x=0.562, y=0.429, z=0.429) converted from Z-up to Y-up
-    rotate(glm::normalize(glm::quat(0.562f, 0.562f, 0.429f, -0.429f)));
+    rotate(glm::normalize(glm::quat(0.700824f, -0.094056f, -0.094056f, -0.700824f)));
 }
 
-Cave::Cave() : Object("Cave", "cave", shaderRegistry.phongShader.get(), "") {
+Cave::Cave() : Object("Cave", "cave", shaderRegistry.phongShader.get(), "cave") {
     // Blender (0, 9.3728, 0) -> Y-up (0, 0, -9.3728)
     setPos(glm::vec3(0.0f, 0.0f, -9.3728f));
     setColor(0.22f, 0.13f, 0.07f);
@@ -97,21 +97,21 @@ DragonEgg::DragonEgg() : AnimatedObj("DragonEgg", "egg", shaderRegistry.phongSha
 
 Sphere1::Sphere1() : AnimatedObj("Sphere1", "orb", shaderRegistry.phongShader.get(), "") {
     // Blender (0, 2.15952, 1.65058) -> Y-up (0, 1.65058, -2.15952)
-    setPos(glm::vec3(0.0f, 1.65058f, -2.15952f));
-    scale(0.297f);
+    setPos(glm::vec3(0.0f, 1.65058f/6.665f, 2.15952f/6.665f));
+    scale(0.297f*1/6.665f);
     setColor(0.07f, 0.07f, 0.11f);
 }
 
 Sphere2::Sphere2() : AnimatedObj("Sphere2", "orb", shaderRegistry.phongShader.get(), "") {
     // Blender (0, 2.15952, 1.65058) -> Y-up (0, 1.65058, -2.15952)
-    setPos(glm::vec3(0.0f, 1.65058f, -2.15952f));
-    scale(0.297f);
+    setPos(glm::vec3(0.0f, 1.65058f/6.665f, -2.15952f/6.665f));
+    scale(0.297f*1/6.665f);
     setColor(0.12f, 0.05f, 0.08f);
 }
 
 UtahTeapot::UtahTeapot() : AnimatedObj("UtahTeapot", "teapot", shaderRegistry.phongShader.get(), "") {
     scale(0.0613f);
-    setColor(0.85f, 0.08f, 0.08f);
+    setColor(0.85f, 0.85f, 0.08f);
     setShininess(200.0f);
 }
 
@@ -182,6 +182,7 @@ void CaptileGame::createBG() {
     create<Rowboat>();
 
     modelRegistry.registerModel("cave", "assets/mdl/cave.obj");
+    textureRegistry.registerTexture("cave", "../models/tamos.png",GL_MIRRORED_REPEAT);
     create<Cave>();
 
     modelRegistry.registerModel("water", "assets/mdl/water.obj");
@@ -189,22 +190,22 @@ void CaptileGame::createBG() {
 
     modelRegistry.registerModel("egg", "assets/mdl/dragon-egg.obj");
     textureRegistry.registerTexture("egg", "assets/tex/dragon-egg_body_basecolor.jpg");
-    create<DragonEgg>();
+
 
     modelRegistry.registerModel("orb", "assets/mdl/sphere.obj");
-    create<Sphere1>();
-    create<Sphere2>();
+
 
     modelRegistry.registerModel("teapot", "assets/mdl/utah_teapot_full.obj");
-    create<UtahTeapot>();
+    
 
     modelRegistry.registerModel("turtle", "assets/mdl/sea_turtle.obj");
     textureRegistry.registerTexture("turtle", "assets/tex/turtle.jpg");
-    create<Turtle>();
+    
 
     modelRegistry.registerModel("clownfish", "assets/mdl/clownfish.obj");
     textureRegistry.registerTexture("clownfish", "assets/tex/clownfish.jpg");
-    create<Clownfish>();
+    
+    create<DragonEgg>();
 }
 
 /*======== CAPTILE GAME: DESTRUCTOR =========================================*/

@@ -31,7 +31,7 @@
 
 /*======== GLOBALS ==========================================================*/
 bool paused = false;
-bool pickedUpLight = false;
+bool hideHUD = false;
 double pauseStart = 0.0f;
 double pauseTotal = 0.0f;
 bool mouseLookEnabled = false;
@@ -81,8 +81,8 @@ void eventDispatch(
                 break;
             /*-------- PICK UP/DROP LIGHT -----------------------------------*/
             case GLFW_KEY_E:
-                pickedUpLight = !pickedUpLight;
-                if (pickedUpLight) {
+                hideHUD = !hideHUD;
+                if (hideHUD) {
                     std::cout << "Picked Up Light" << std::endl;
                 } else {
                     std::cout << "Dropped Light" << std::endl;

@@ -54,7 +54,7 @@ class Object : public Entity {
     std::shared_ptr<const Model> _model; //!< The model we have stored.
 
    public:
-    float shininess;      //!< The shininess of the object in GL.
+    float shininess = 8.0f;      //!< The shininess of the object in GL.
 
     const LitShader* shader = nullptr;  //!< Points to the shader this object is using.
 
