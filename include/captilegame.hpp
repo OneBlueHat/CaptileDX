@@ -17,20 +17,166 @@ class AnimatedObj : public Object {
     static constexpr float BASE_SPIN_SPEED = 20.0f;  // Degrees per second
     static constexpr float ACCEL_RATE = 6.0f;        // Smoothing factor for speed interpolation
 
-    void onCreate(Scene& scene) override;
+    virtual void onCreate(Scene& scene) override;
+
+    void setMultiplier(double frameDelta) {
+        if (actionTimer > 0.0) {
+            actionTimer -= frameDelta;
+            if (actionTimer <= 0.0) {
+                actionTimer = 0.0;
+                targetMultiplier = 1.0f;
+            }
+        }
+
+        // Smoothly accelerate toward targetMultiplier or decelerate back to 1.0f
+        float blend = 1.0f - std::exp(-ACCEL_RATE * static_cast<float>(frameDelta));
+        speedMultiplier += (targetMultiplier - speedMultiplier) * blend;
+    }
 
    public:
     using Object::Object;
 
-    void logic(double currentTime, double frameDelta) override;
+    virtual void logic(double currentTime, double frameDelta) override = 0;
 };
 
 /// @brief Crystals for the cave.
-class Crystals : public AnimatedObj {
+class Crystals : public Object {
    public:
-    Crystals() : AnimatedObj("crystals", shaderRegistry.phongShader.get(), "crystals") {
+    Crystals() : Object("crystals", shaderRegistry.phongShader.get(), "crystals") {
         setShininess(150);
-    };
+    }
+};
+
+class Rowboat : public Object {
+   public:
+    Rowboat();
+};
+
+class Cave : public Object {
+   public:
+    Cave();
+};
+
+class Water : public Object {
+   public:
+    Water();
+};
+
+class Clownfish : public AnimatedObj {
+    float deg = 0;
+
+   public:
+    Clownfish();
+
+    void logic(double currentTime, double frameDelta) override {
+        setMultiplier(frameDelta);
+        resetTransform();
+        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+    }
+};
+
+class Turtle : public AnimatedObj {
+    float deg = 0;
+
+   public:
+    Turtle();
+
+    void onCreate(Scene& scene) override {
+        AnimatedObj::onCreate(scene);
+
+        scene.createChild<Clownfish>(selfHandle());
+    }
+
+    void logic(double currentTime, double frameDelta) override {
+        setMultiplier(frameDelta);
+        resetTransform();
+        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        matTranslate({0.0f, 1.8f, 0.0f});
+        deg += 20 * speedMultiplier * static_cast<float>(frameDelta);
+        matRotate(deg, {-42.0, -6.9f, 62.1f});
+    }
+};
+
+class UtahTeapot : public AnimatedObj {
+    float deg = 0.0f;
+
+   public:
+    UtahTeapot();
+
+    void logic(double currentTime, double frameDelta) override {
+        setMultiplier(frameDelta);
+        resetTransform();
+        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        matTranslate({0.0f, 1.4f, 0.0f});
+        deg += 20 * speedMultiplier * static_cast<float>(frameDelta);
+        matRotate(deg, {0.5, 30.0f, -5.0f});
+    }
+};
+
+class Sphere2 : public AnimatedObj {
+    bool back = true;
+
+   public:
+    Sphere2();
+
+    void onCreate(Scene& scene) override {
+        AnimatedObj::onCreate(scene);
+
+        scene.createChild<Turtle>(selfHandle());
+    }
+
+    void logic(double currentTime, double frameDelta) override {
+        setMultiplier(frameDelta);
+        if (getAbsPos().x > 2)
+            back = true;
+        if (getAbsPos().x < -2)
+            back = false;
+
+        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta));
+    }
+};
+
+class Sphere1 : public AnimatedObj {
+    bool back = false;
+
+   public:
+    Sphere1();
+
+    void onCreate(Scene& scene) override {
+        AnimatedObj::onCreate(scene);
+
+        scene.createChild<UtahTeapot>(selfHandle());
+    }
+
+    void logic(double currentTime, double frameDelta) override {
+        setMultiplier(frameDelta);
+        if (getAbsPos().x > 2)
+            back = true;
+        if (getAbsPos().x < -2)
+            back = false;
+
+        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta));
+    }
+};
+
+class DragonEgg : public AnimatedObj {
+   public:
+    DragonEgg();
+
+    void onCreate(Scene& scene) override {
+        AnimatedObj::onCreate(scene);
+
+        scene.createChild<Sphere1>(selfHandle());
+        scene.createChild<Sphere2>(selfHandle());
+    }
+
+    void logic(double currentTime, double frameDelta) override {
+        setMultiplier(frameDelta);
+        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        rotate(BASE_SPIN_SPEED * speedMultiplier * static_cast<float>(frameDelta), glm::vec3(0.0f, 1.0f, 0.0f));
+    }
 };
 
 #define BLANK -1

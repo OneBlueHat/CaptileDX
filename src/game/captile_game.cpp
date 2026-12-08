@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <glm/gtc/quaternion.hpp>
 #include <iostream>
 #include <random>
 
@@ -68,23 +69,55 @@ void AnimatedObj::onCreate(Scene& scene) {
 }
 /*%%%%%%*/
 
-/*%%%ANIMATED OBJ: LOGIC%%%*/
-void AnimatedObj::logic(double currentTime, double frameDelta) {
-    if (actionTimer > 0.0) {
-        actionTimer -= frameDelta;
-        if (actionTimer <= 0.0) {
-            actionTimer = 0.0;
-            targetMultiplier = 1.0f;
-        }
-    }
-
-    // Smoothly accelerate toward targetMultiplier or decelerate back to 1.0f
-    float blend = 1.0f - std::exp(-ACCEL_RATE * static_cast<float>(frameDelta));
-    speedMultiplier += (targetMultiplier - speedMultiplier) * blend;
-
-    // Apply rotation around the Y-axis scaled by the current speedMultiplier
-    rotate(BASE_SPIN_SPEED * speedMultiplier * static_cast<float>(frameDelta), glm::vec3(0.0f, 1.0f, 0.0f));
+/*%%%SCENE OBJECT CONSTRUCTORS%%%*/
+Rowboat::Rowboat() : Object("Rowboat", "boat", shaderRegistry.phongShader.get(), "boat") {
+    // Blender (-5.0249, -0.33578, -0.09679) -> Y-up (-5.0249, -0.09679, 0.33578)
+    setPos(glm::vec3(-5.0249f, -0.09679f, 0.33578f));
+    // Blender quat (w=0.562, x=0.562, y=0.429, z=0.429) converted from Z-up to Y-up
+    rotate(glm::normalize(glm::quat(0.562f, 0.562f, 0.429f, -0.429f)));
 }
+
+Cave::Cave() : Object("Cave", "cave", shaderRegistry.phongShader.get(), "") {
+    // Blender (0, 9.3728, 0) -> Y-up (0, 0, -9.3728)
+    setPos(glm::vec3(0.0f, 0.0f, -9.3728f));
+    setColor(0.22f, 0.13f, 0.07f);
+}
+
+Water::Water() : Object("Water", "water", shaderRegistry.phongShader.get(), "") {
+    // Blender (0, 9.3728, 0) -> Y-up (0, 0, -9.3728)
+    setPos(glm::vec3(0.0f, 0.0f, -9.3728f));
+    setColor(0.10f, 0.35f, 0.75f);
+}
+
+DragonEgg::DragonEgg() : AnimatedObj("DragonEgg", "egg", shaderRegistry.phongShader.get(), "egg") {
+    // Blender (0, 0, 0.62841) -> Y-up (0, 0.62841, 0)
+    setPos(glm::vec3(0.0f, 0.62841f, 0.0f));
+    scale(6.665f);
+}
+
+Sphere1::Sphere1() : AnimatedObj("Sphere1", "orb", shaderRegistry.phongShader.get(), "") {
+    // Blender (0, 2.15952, 1.65058) -> Y-up (0, 1.65058, -2.15952)
+    setPos(glm::vec3(0.0f, 1.65058f, -2.15952f));
+    scale(0.297f);
+    setColor(0.07f, 0.07f, 0.11f);
+}
+
+Sphere2::Sphere2() : AnimatedObj("Sphere2", "orb", shaderRegistry.phongShader.get(), "") {
+    // Blender (0, 2.15952, 1.65058) -> Y-up (0, 1.65058, -2.15952)
+    setPos(glm::vec3(0.0f, 1.65058f, -2.15952f));
+    scale(0.297f);
+    setColor(0.12f, 0.05f, 0.08f);
+}
+
+UtahTeapot::UtahTeapot() : AnimatedObj("UtahTeapot", "orb", shaderRegistry.phongShader.get(), "") {
+    scale(0.0613f);
+    setColor(0.85f, 0.08f, 0.08f);
+    setShininess(200.0f);
+}
+
+Turtle::Turtle() : AnimatedObj("Turtle", "turtle", shaderRegistry.phongShader.get(), "turtle") {}
+
+Clownfish::Clownfish() : AnimatedObj("Clownfish", "clownfish", shaderRegistry.phongShader.get(), "clownfish") {}
 /*%%%%%%*/
 
 /*%%%CAPTURE TILE%%%*/
@@ -139,10 +172,39 @@ CaptileGame::CaptileGame(std::shared_ptr<AudioEngine> audio) : Scene(audio) {
 }
 /*%%%%%%*/
 
-void CaptileGame::createBG(){
-    modelRegistry.registerModel("crystals","assets/mdl/crystals.obj");
-    textureRegistry.registerTexture("crystals","assets/tex/crystal-cluster_body_basecolor.jpg");
+void CaptileGame::createBG() {
+    modelRegistry.registerModel("crystals", "assets/mdl/crystals.obj");
+    textureRegistry.registerTexture("crystals", "assets/tex/crystal-cluster_body_basecolor.jpg");
     create<Crystals>();
+
+    modelRegistry.registerModel("boat", "assets/mdl/rowboat.obj");
+    textureRegistry.registerTexture("boat", "assets/tex/rowboat.jpg");
+    create<Rowboat>();
+
+    modelRegistry.registerModel("cave", "assets/mdl/cave.obj");
+    create<Cave>();
+
+    modelRegistry.registerModel("water", "assets/mdl/water.obj");
+    create<Water>();
+
+    modelRegistry.registerModel("egg", "assets/mdl/dragon-egg.obj");
+    textureRegistry.registerTexture("egg", "assets/tex/dragon-egg_body_basecolor.jpg");
+    create<DragonEgg>();
+
+    modelRegistry.registerModel("orb", "assets/mdl/sphere.obj");
+    create<Sphere1>();
+    create<Sphere2>();
+
+    modelRegistry.registerModel("orb", "assets/mdl/utah_teapot_full.obj");
+    create<UtahTeapot>();
+
+    modelRegistry.registerModel("turtle", "assets/mdl/sea_turtle.obj");
+    textureRegistry.registerTexture("turtle", "assets/tex/turtle.jpg");
+    create<Turtle>();
+
+    modelRegistry.registerModel("clownfish", "assets/mdl/clownfish.obj");
+    textureRegistry.registerTexture("clownfish", "assets/tex/clownfish.jpg");
+    create<Clownfish>();
 }
 
 /*%%%CAPTILE GAME: DESTRUCTOR%%%*/
