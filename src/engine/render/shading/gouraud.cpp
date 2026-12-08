@@ -18,9 +18,7 @@ GouraudShader::GouraudShader() : LitShader(GOURAUD_V, GOURAUD_F) {};
 /*===========================================================================*/
 
 /*======== GOURAUDSHADER: USE SHADER ========================================*/
-void GouraudShader::use(const glm::mat4& proj, const glm::mat4& view) const {
+void GouraudShader::use() const {
     glUseProgram(_vfProgLoc);
-    sendP(proj);
-    sendV(view);
 }
 /*===========================================================================*/

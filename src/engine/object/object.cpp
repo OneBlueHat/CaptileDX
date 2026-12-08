@@ -62,15 +62,20 @@ void Object::setColor(const float r, const float g, const float b) {
 /*===========================================================================*/
 
 /*======== OBJECT: DRAW =====================================================*/
-void Object::draw(double currentTime, const glm::mat4& stk) const {
-    shader->use(projection, view);
+void Object::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
+    shader->use();
 
     shader->sendM(stk * modelMatrix * getInitialTransform());
+
+    glm::mat3 n = glm::mat3(glm::transpose(glm::inverse(view * modelMatrix)));
+    shader->sendN(n);
 
     shader->sendCol(color);
 
     // I guess I now know where Kotlin's elvis operator ( ?: ) comes from.
     shader->sendTex((tex != nullptr)? tex->texID() : 0);
+
+    shader->sendLight(light, view);
 
     shader->sendShine(shininess);
 

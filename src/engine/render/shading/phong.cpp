@@ -21,9 +21,7 @@ PhongShader::PhongShader() : LitShader(PHONG_V, PHONG_F) {};
 /*===========================================================================*/
 
 /*======== PHONGSHADER: USE SHADER ==========================================*/
-void PhongShader::use(const glm::mat4& proj, const glm::mat4& view) const {
+void PhongShader::use() const {
     glUseProgram(_vfProgLoc);
-    sendP(proj);
-    sendV(view);
 }
 /*===========================================================================*/
