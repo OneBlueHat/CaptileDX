@@ -35,7 +35,7 @@ class CaptileGame : public Scene {
 
     int numBombs = 0;  //<! Tracks the number of bombs on the board.
     int score = 0;     //!< Score
-    double timer;      //!< Game timer
+    double timer = TIME;      //!< Game timer
 
     double refreshTimer = REFRESH_DELAY;
 
