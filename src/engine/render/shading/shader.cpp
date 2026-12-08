@@ -15,9 +15,12 @@
 #include <string>
 
 #include "inits.h"
-#include "texture.hpp"
 #include "light.hpp"
+#include "texture.hpp"
 /*===========================================================================*/
+
+GLuint _camIdx = GL_INVALID_INDEX;
+GLuint _lightIdx = GL_INVALID_INDEX;
 
 /*======== SHADER: CONSTRUCTOR ==============================================*/
 // Compiles shaders specified into a shader.
@@ -55,9 +58,11 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     _vProgLoc = 0;
     _fProgLoc = 0;
 
+    _camIdx = glGetUniformBlockIndex(_vfProgLoc, "Camera");
+    if (_camIdx != GL_INVALID_INDEX) {
+        glUniformBlockBinding(_vfProgLoc, _camIdx, CAMERA_BINDING_POINT);
+    }
     _mLoc = glGetUniformLocation(_vfProgLoc, "m");
-    _vLoc = glGetUniformLocation(_vfProgLoc, "v");
-    _pLoc = glGetUniformLocation(_vfProgLoc, "p");
 }
 /*===========================================================================*/
 
@@ -77,20 +82,6 @@ GLint Shader::mLoc() const {
 }
 /*===========================================================================*/
 
-/*======== SHADER: GET VIEW MATRIX LOCATION =================================*/
-// Returns the view matrix
-GLint Shader::vLoc() const {
-    return _vLoc;
-}
-/*===========================================================================*/
-
-/*======== SHADER: GET PROJECTION MATRIX LOCATION ===========================*/
-// Returns the projection matrix
-GLint Shader::pLoc() const {
-    return _pLoc;
-}
-/*===========================================================================*/
-
 /*======== SHADER: GET PROGRAM LOCATION =====================================*/
 // Returns the program location
 GLuint Shader::progLoc() const {
@@ -105,16 +96,17 @@ void Shader::sendM(const glm::mat4& m) const {
 }
 /*===========================================================================*/
 
-/*======== SHADER: SEND VIEW MATRIX =========================================*/
-// Send the view matrix to the GPU for this shader.
-void Shader::sendV(const glm::mat4& v) const {
-    glUniformMatrix4fv(_vLoc, 1, GL_FALSE, glm::value_ptr(v));
+/*%%%SHADER: SEND CAMERA UBO%%%*/
+void sendCam(const glm::mat4& proj, const glm::mat4& v){
+    glBindBuffer(GL_UNIFORM_BUFFER, _camIdx);
+    glBufferSubData(GL_UNIFORM_BUFFER,
+                    0,
+                    sizeof(glm::mat4),
+                    glm::value_ptr(v));
+    glBufferSubData(GL_UNIFORM_BUFFER,
+                    sizeof(glm::mat4),
+                    sizeof(glm::mat4), 
+                    glm::value_ptr(proj));
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
-/*===========================================================================*/
-
-/*======== SHADER: SEND PROJECTION MATRIX ===================================*/
-// Send the projection matrix to the GPU for this shader.
-void Shader::sendP(const glm::mat4& p) const {
-    glUniformMatrix4fv(_pLoc, 1, GL_FALSE, glm::value_ptr(p));
-}
-/*===========================================================================*/
+/*%%%%%%*/
