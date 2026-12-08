@@ -146,7 +146,7 @@ void Entity::resetTransform() {
 void Entity::_do_draw(double currentTime, const glm::mat4& stk) {
     draw(currentTime, stk);
     for (EntityHandle child : _children) {
-        scene.assert_get(child)->_do_draw(currentTime, stk);
+        scene.assert_get(child)->_do_draw(currentTime, stk * modelMatrix * getInitialTransform());
     }
 }
 /*===========================================================================*/
