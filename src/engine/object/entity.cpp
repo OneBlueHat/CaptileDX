@@ -143,10 +143,10 @@ void Entity::resetTransform() {
 /*===========================================================================*/
 
 /*======== ENTITY: _DO_DRAW =================================================*/
-void Entity::_do_draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) {
-    draw(currentTime, view, projection, light, stk);
+void Entity::_do_draw(double currentTime, const glm::mat4& stk) {
+    draw(currentTime, stk);
     for (EntityHandle child : _children) {
-        scene.assert_get(child)->_do_draw(currentTime, view, projection, light, stk);
+        scene.assert_get(child)->_do_draw(currentTime, stk);
     }
 }
 /*===========================================================================*/

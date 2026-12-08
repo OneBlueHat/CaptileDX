@@ -205,7 +205,7 @@ class Scene {
     /// @param view View matrix for the active camera.
     /// @param projection Projection matrix for the active camera.
     /// @param light Active point light affecting the scene.
-    void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light);
+    void draw(double currentTime);
 
     /// @brief Queues an `Entity` for creation, optionally under a parent.
     /// @param entity Owned `Entity` to create.
@@ -328,7 +328,7 @@ class Entity {
     /// @param projection Projection matrix for the active camera.
     /// @param light Active point light affecting the scene.
     /// @param parentModel Accumulated transform matrix from ancestors.
-    void _do_draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f});
+    void _do_draw(double currentTime, const glm::mat4& = glm::mat4{1.0f});
 
     /// @brief Internal helper that runs logic for this `Entity` and its children.
     /// @param currentTime Total elapsed time in seconds.
@@ -478,7 +478,7 @@ class Entity {
     /// @param view View matrix for the active camera.
     /// @param projection Projection matrix for the active camera.
     /// @param light Active point light affecting the scene.
-    virtual void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const {};
+    virtual void draw(double currentTime, const glm::mat4& = glm::mat4{1.0f}) const {};
     /*-----------------------------------------------------------------------*/
 
     /*-------- DISABLE COPYING ----------------------------------------------*/

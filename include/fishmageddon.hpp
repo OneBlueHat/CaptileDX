@@ -4,10 +4,9 @@
 #include "entity.hpp"
 #include "light.hpp"
 #include "model_registry.hpp"
-#include "texture_registry.hpp"
 #include "object.hpp"
 #include "shader.hpp"
-#include <iostream>
+#include "texture_registry.hpp"
 
 #define FISHRATE 0.25f
 
@@ -20,7 +19,7 @@ class Projectile : public Object {
         setShininess(100.0f);
         direction = glm::vec3(
             2 * static_cast<float>(rand()) / static_cast<float>(RAND_MAX) - 1,
-            2* static_cast<float>(rand()) / static_cast<float>(RAND_MAX) - 1 ,
+            2 * static_cast<float>(rand()) / static_cast<float>(RAND_MAX) - 1,
             static_cast<float>(rand()) / static_cast<float>(RAND_MAX) - 1);
         spawnTime = spawnT;
     };
@@ -36,7 +35,7 @@ class Projectile : public Object {
 };
 
 class TamosPlush : public Projectile {
-    public:
+   public:
     TamosPlush(double spawnT) : Projectile(spawnT, "Tamos Plush", "plush", "plush") {
         setColor(HEX2GL(0xf62225));
     }
@@ -47,7 +46,7 @@ class TamosPlush : public Projectile {
 };
 
 class Clownfish : public Projectile {
-    public:
+   public:
     Clownfish(double spawnT) : Projectile(spawnT, "clownfish", "clownfish", "clownfish") {
         setColor(HEX2GL(0xf60000));
         scale(5.0f);
@@ -68,12 +67,12 @@ class FishCube : public Object {
     }
 
     void onCreate(Scene&) override {
-        subscribeEvent<EventFishTost>(FISH, [this](const EventFishTost& ev){
-            if(ev.fishMode == 2){
+        subscribeEvent<EventFishTost>(FISH, [this](const EventFishTost& ev) {
+            if (ev.fishMode == 2) {
                 fishtime = true;
                 std::cout << "FISH ENGAGED" << std::endl;
             }
-            if(ev.fishMode == 1){
+            if (ev.fishMode == 1) {
                 std::cout << "FISH DISENGAGED" << std::endl;
                 fishtime = false;
             }
@@ -101,16 +100,16 @@ class Fishmageddon : public Scene {
     Fishmageddon(std::shared_ptr<AudioEngine> audio) : Scene(audio) {
         modelRegistry.registerModel("plush", "../models/tamosPlush.obj");
         modelRegistry.registerModel("clownfish", "../models/clownfish.obj");
-        modelRegistry.registerModel("cube","../models/tamosCube.obj");
+        modelRegistry.registerModel("cube", "../models/tamosCube.obj");
 
         textureRegistry.registerTexture("plush", "../models/tamosPlush.png");
         textureRegistry.registerTexture("clownfish", "../models/clownfish.jpg");
-        textureRegistry.registerTexture("tamos","../models/tamos.png");
+        textureRegistry.registerTexture("tamos", "../models/tamos.png");
 
         _audioEngine->registerEffect("fish", "/home/LaserBread/Music/Soundboard/Fish.mp3", 32);
         _audioEngine->registerEffect("bauie", "/home/LaserBread/Music/Soundboard/Bauieeeeeee.mp3", 32);
 
-        l = PointLight(glm::vec3(5.0f), glm::vec3(0.60f, 0.3f, 0.3f), glm::vec3(2.0f, 0.9f, 0.9f), glm::vec3(0.8f, 0.4f, 0.5f));
+        l = PointLight(glm::vec3(5.0f), glm::vec3(0.60f, 0.3f, 0.3f), glm::vec3(2.0f, 0.9f, 0.9f), glm::vec3(0.8f, 0.4f, 0.5f), glm::vec3(0.5f, 0.03f, 0.003f));
 
         create<FishCube>();
     };

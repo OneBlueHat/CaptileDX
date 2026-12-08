@@ -45,6 +45,7 @@ void init(GLFWwindow* window) {
     );
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
+    initUBOs();
     shaderRegistry.loadShaders();
 
     audio = std::make_shared<AudioEngine>();
@@ -77,8 +78,9 @@ void display(GLFWwindow* window, double currentTime, Camera* cam) {
     glClearColor(HEX2GLA(0x000000));
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     /*-----------------------------------------------------------------------*/
-    fish->draw(currentTime,fish->cam.lookAt(),proj,fish->l);
-    
+    sendLight(fish->l, fish->cam.lookAt());
+    sendCam(proj, fish->cam.lookAt());
+    fish->draw(currentTime);
 }
 /*===========================================================================*/
 
@@ -133,6 +135,7 @@ int main() {
     /*-----------------------------------------------------------------------*/
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/
+    destroyUBOs();
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
