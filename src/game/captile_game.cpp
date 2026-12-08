@@ -1,4 +1,4 @@
-/*%%%HEADERS%%%*/
+/*======== HEADERS ==========================================================*/
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 
@@ -18,7 +18,7 @@
 #include "entity.hpp"
 #include "events.h"
 #include "ui.hpp"
-/*%%%%%%*/
+/*===========================================================================*/
 
 namespace {
 std::mt19937 randomGenerator{std::random_device{}()};
@@ -36,7 +36,7 @@ bool randChance(int chance) {
     return distribution(randomGenerator) == 1;
 }
 
-/*%%%ANIMATED OBJ: ON CREATE%%%*/
+/*======== ANIMATED OBJ: ON CREATE ==========================================*/
 void AnimatedObj::onCreate(Scene& scene) {
     Object::onCreate(scene);
 
@@ -50,10 +50,10 @@ void AnimatedObj::onCreate(Scene& scene) {
                 newTarget = 1.50f;
                 break;
             case EventScore::BIG:
-                newTarget = 2.0f;
+                newTarget = 7.0f;
                 break;
             case EventScore::HUGE:
-                newTarget = 3.0f;
+                newTarget = 12.0f;
                 break;
         }
 
@@ -67,9 +67,9 @@ void AnimatedObj::onCreate(Scene& scene) {
         actionTimer = 0.0;
     });
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%SCENE OBJECT CONSTRUCTORS%%%*/
+/*======== SCENE OBJECT CONSTRUCTORS ========================================*/
 Rowboat::Rowboat() : Object("Rowboat", "boat", shaderRegistry.phongShader.get(), "boat") {
     // Blender (-5.0249, -0.33578, -0.09679) -> Y-up (-5.0249, -0.09679, 0.33578)
     setPos(glm::vec3(-5.0249f, -0.09679f, 0.33578f));
@@ -109,7 +109,7 @@ Sphere2::Sphere2() : AnimatedObj("Sphere2", "orb", shaderRegistry.phongShader.ge
     setColor(0.12f, 0.05f, 0.08f);
 }
 
-UtahTeapot::UtahTeapot() : AnimatedObj("UtahTeapot", "orb", shaderRegistry.phongShader.get(), "") {
+UtahTeapot::UtahTeapot() : AnimatedObj("UtahTeapot", "teapot", shaderRegistry.phongShader.get(), "") {
     scale(0.0613f);
     setColor(0.85f, 0.08f, 0.08f);
     setShininess(200.0f);
@@ -118,18 +118,18 @@ UtahTeapot::UtahTeapot() : AnimatedObj("UtahTeapot", "orb", shaderRegistry.phong
 Turtle::Turtle() : AnimatedObj("Turtle", "turtle", shaderRegistry.phongShader.get(), "turtle") {}
 
 Clownfish::Clownfish() : AnimatedObj("Clownfish", "clownfish", shaderRegistry.phongShader.get(), "clownfish") {}
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%CAPTURE TILE%%%*/
+/*======== CAPTURE TILE =====================================================*/
 int CaptileGame::captureTile(int8_t* tile) {
     int val = *tile;
     *tile = BLANK;
     if (val == BOMB) numBombs--;
     return val;
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%CAPTILE GAME: CONSTRUCTOR%%%*/
+/*======== CAPTILE GAME: CONSTRUCTOR ========================================*/
 CaptileGame::CaptileGame(std::shared_ptr<AudioEngine> audio) : Scene(audio) {
     hud = new CaptileGameHUD();
 
@@ -170,7 +170,7 @@ CaptileGame::CaptileGame(std::shared_ptr<AudioEngine> audio) : Scene(audio) {
         this->_audioEngine->playEffect("bomb");
     });
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
 void CaptileGame::createBG() {
     modelRegistry.registerModel("crystals", "assets/mdl/crystals.obj");
@@ -195,7 +195,7 @@ void CaptileGame::createBG() {
     create<Sphere1>();
     create<Sphere2>();
 
-    modelRegistry.registerModel("orb", "assets/mdl/utah_teapot_full.obj");
+    modelRegistry.registerModel("teapot", "assets/mdl/utah_teapot_full.obj");
     create<UtahTeapot>();
 
     modelRegistry.registerModel("turtle", "assets/mdl/sea_turtle.obj");
@@ -207,14 +207,14 @@ void CaptileGame::createBG() {
     create<Clownfish>();
 }
 
-/*%%%CAPTILE GAME: DESTRUCTOR%%%*/
+/*======== CAPTILE GAME: DESTRUCTOR =========================================*/
 CaptileGame::~CaptileGame() {
     delete hud;
     hud = nullptr;
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%CAPTILE GAME: RANDOMIZE TILES%%%*/
+/*======== CAPTILE GAME: RANDOMIZE TILES ====================================*/
 void CaptileGame::randomize() {
     for (int8_t i = 0; i < 5; i++) {
         for (int8_t j = 0; j < 5; j++) {
@@ -230,9 +230,9 @@ void CaptileGame::randomize() {
         }
     }
 };
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%CAPTILE GAME: ROLL TILE%%%*/
+/*======== CAPTILE GAME: ROLL TILE ==========================================*/
 void CaptileGame::rollTile(int8_t* tile) {
     /*-------- ROLL TO ROLL -------------------------------------------------*/
     if (randChance(REROLL_RATIO)) return;
@@ -256,15 +256,15 @@ void CaptileGame::rollTile(int8_t* tile) {
     }
     /*-----------------------------------------------------------------------*/
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%CAPTILE GAME: HANDLE CLICK%%%*/
+/*======== CAPTILE GAME: HANDLE CLICK =======================================*/
 void CaptileGame::handleClick(const EventClick& ev) {
     scoreTiles(ev.column, ev.row);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%CAPTILE GAME: SCORE TILES%%%*/
+/*======== CAPTILE GAME: SCORE TILES ========================================*/
 void CaptileGame::scoreTiles(int x, int y) {
     if (isBlank(board[x][y])) {
         // This is a blank. Move on.
@@ -376,16 +376,16 @@ void CaptileGame::scoreTiles(int x, int y) {
     // Send the captured tiles to play their ripple effect.
     // animate_iterator(animateArray, bombFound);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%CAPTILE GAME: DRAW HUD%%%*/
+/*======== CAPTILE GAME: DRAW HUD ===========================================*/
 void CaptileGame::drawHud(double time) {
     GameHUDArgs args = GameHUDArgs(timer);
     hud->draw(time, args);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
-/*%%%CAPTILE GAME: MY LOGIC%%%*/
+/*======== CAPTILE GAME: MY LOGIC ===========================================*/
 void CaptileGame::myLogic(double time, double delta) {
     refreshTimer -= delta;
     timer -= delta;
@@ -394,4 +394,4 @@ void CaptileGame::myLogic(double time, double delta) {
         refreshTimer = REFRESH_DELAY;
     }
 }
-/*%%%%%%*/
+/*===========================================================================*/
