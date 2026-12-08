@@ -72,7 +72,7 @@ class Object : public Entity {
     virtual ~Object();
     void cleanup();
 
-    void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const override;
+    void draw(double currentTime, const glm::mat4& = glm::mat4{1.0f}) const override;
     virtual void logic(double currentTime, double frameDelta) override {};
 
     void setColor(const glm::vec3& c);

@@ -33,13 +33,22 @@
 
 class PointLight;
 
+#define CAMERA_BINDING_POINT 0
+#define LIGHT_BINDING_POINT 1
+
+extern GLuint _camUBO;
+extern GLuint _lightUBO;
+
+void initUBOs();
+void destroyUBOs();
+void sendLight(const PointLight& l, const glm::mat4& v);
+void sendCam(const glm::mat4& proj, const glm::mat4& v);
+
 /*======== SHADER ===========================================================*/
 class Shader {
    protected:
     /*-------- MEMBER VARIABLES ---------------------------------------------*/
     GLint _mLoc;  //!< The internal ID of the Model Matrix uniform
-    GLint _vLoc;  //!< The internal ID of the View Matrix uniform
-    GLint _pLoc;  //!< The internal ID of the Projection Matrix uniform
 
     GLuint _vProgLoc;   //!< The internal ID of the Vertex Shader program
     GLuint _fProgLoc;   //!< The internal ID of the Fragment Shader program
@@ -53,19 +62,12 @@ class Shader {
     ~Shader();
 
     GLint mLoc() const;
-    GLint pLoc() const;
-    GLint vLoc() const;
     GLuint progLoc() const;
 
     void sendM(const glm::mat4&) const;
-    void sendV(const glm::mat4&) const;
-    void sendP(const glm::mat4&) const;
 
-    /// @brief Tells OpenGL to switch to this shader, and passes basic camera
-    /// and screen info
-    /// @param proj The Projection Matrix to give to OpenGL
-    /// @param v The View Matrix to give to OpenGL
-    virtual void use(const glm::mat4& proj, const glm::mat4& v) const = 0;
+    /// @brief Tells OpenGL to switch to this shader.
+    virtual void use() const = 0;
 
     // Disable copy constructor/assignment to prevent double-freeing GPU handles
     Shader(const Shader&) = delete;
@@ -79,7 +81,7 @@ class SolidShader : public Shader {
    public:
     SolidShader();
 
-    void use(const glm::mat4& proj, const glm::mat4& v) const override;
+    void use() const override;
 
     SolidShader(const SolidShader&) = delete;
     SolidShader& operator=(const SolidShader&) = delete;
@@ -91,7 +93,6 @@ class SolidShader : public Shader {
 class LitShader : public Shader {
    protected:
     /*-------- MEMBER VARIABLES ---------------------------------------------*/
-    GLint _nLoc;       //!< The internal ID of the Normal Buffer Object
     GLint _ambLoc;     //!< The internal ID of the Light Ambience uniform
     GLint _lPosLoc;    //!< The internal ID of the Light Position uniform
     GLint _diffLoc;    //!< The internal ID of the Light Diffusion uniform
@@ -106,11 +107,8 @@ class LitShader : public Shader {
     /*-------- MEMBER FUNCTIONS ---------------------------------------------*/
     LitShader(const char* vertPath, const char* fragPath);
 
-    /// @brief Tells OpenGL to switch to this shader, and passes basic camera
-    /// and screen info
-    /// @param proj The Projection Matrix to give to OpenGL
-    /// @param v The View Matrix to give to OpenGL
-    void use(const glm::mat4& proj, const glm::mat4& v) const override = 0;
+    /// @brief Tells OpenGL to switch to this shader.
+    void use() const override = 0;
 
     void sendTex(GLuint texID) const;
     void sendCol(const glm::vec3&) const;
@@ -136,11 +134,8 @@ class FlatShader : public LitShader {
    public:
     FlatShader();
 
-    /// @brief Tells OpenGL to switch to this shader, and passes basic camera
-    /// and screen info
-    /// @param proj The Projection Matrix to give to OpenGL
-    /// @param v The View Matrix to give to OpenGL
-    void use(const glm::mat4& proj, const glm::mat4& v) const override;
+    /// @brief Tells OpenGL to switch to this shader.
+    void use() const override;
     /*-----------------------------------------------------------------------*/
 
     /*-------- DISABLE COPY AND ASSIGNMENT CONSTRUCTORS ---------------------*/
@@ -158,11 +153,8 @@ class GouraudShader : public LitShader {
     /*-------- MEMBER FUNCTIONS ---------------------------------------------*/
     GouraudShader();
 
-    /// @brief Tells OpenGL to switch to this shader, and passes basic camera
-    /// and screen info
-    /// @param proj The Projection Matrix to give to OpenGL
-    /// @param v The View Matrix to give to OpenGL
-    void use(const glm::mat4& proj, const glm::mat4& v) const override;
+    /// @brief Tells OpenGL to switch to this shader.
+    void use() const override;
     /*-----------------------------------------------------------------------*/
 
     /*-------- DISABLE COPY AND ASSIGNMENT CONSTRUCTORS ---------------------*/
@@ -181,11 +173,8 @@ class PhongShader : public LitShader {
     /*-------- MEMBER FUNCTIONS ---------------------------------------------*/
     PhongShader();
 
-    /// @brief Tells OpenGL to switch to this shader, and passes basic camera
-    /// and screen info
-    /// @param proj The Projection Matrix to give to OpenGL
-    /// @param v The View Matrix to give to OpenGL
-    void use(const glm::mat4& proj, const glm::mat4& v) const override;
+    /// @brief Tells OpenGL to switch to this shader.
+    void use() const override;
     /*-----------------------------------------------------------------------*/
 
     /*-------- DISABLE COPY AND ASSIGNMENT CONSTRUCTORS ---------------------*/
