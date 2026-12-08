@@ -3,6 +3,7 @@
 #include <GLFW/glfw3.h>
 
 #include <iostream>
+#include <random>
 
 #include "audioengine.hpp"
 #include "captilegame.hpp"
@@ -11,6 +12,22 @@
 #include "events.h"
 #include "ui.hpp"
 /*%%%%%%*/
+
+namespace {
+std::mt19937 randomGenerator{std::random_device{}()};
+}
+
+int randInt(int min, int max) {
+    std::uniform_int_distribution<int> distribution(min, max);
+    return distribution(randomGenerator);
+}
+
+bool randChance(int chance) {
+    if (chance <= 0) return false;
+
+    std::uniform_int_distribution<int> distribution(1, chance);
+    return distribution(randomGenerator) == 1;
+}
 
 /*%%%CAPTURE TILE%%%*/
 int CaptileGame::captureTile(int8_t* tile) {
