@@ -14,6 +14,8 @@ class AnimatedObj : public Object {
     double actionTimer = 0.0;
 
     static constexpr double ACTION_DURATION = 2.5;
+    static constexpr double BOMB_REACTION_DURATION = 0.45;
+    static constexpr float BOMB_REACTION_MULTIPLIER = 0.2f;
     static constexpr float BASE_SPIN_SPEED = 20.0f;  // Degrees per second
     static constexpr float ACCEL_RATE = 6.0f;        // Smoothing factor for speed interpolation
 
@@ -28,7 +30,7 @@ class AnimatedObj : public Object {
             }
         }
 
-        // Smoothly accelerate toward targetMultiplier or decelerate back to 1.0f
+        // Smoothly accelerate toward the current event response, then return to baseline.
         float blend = 1.0f - std::exp(-ACCEL_RATE * static_cast<float>(frameDelta));
         speedMultiplier += (targetMultiplier - speedMultiplier) * blend;
     }
@@ -132,7 +134,7 @@ class Sphere2 : public AnimatedObj {
         if (getAbsPos().x < -2)
             back = false;
 
-        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        // Apply event-controlled speed to the object's horizontal motion.
         moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta));
     }
 };
@@ -156,7 +158,7 @@ class Sphere1 : public AnimatedObj {
         if (getAbsPos().x < -2)
             back = false;
 
-        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        // Apply event-controlled speed to the object's horizontal motion.
         moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta));
     }
 };
@@ -174,7 +176,7 @@ class DragonEgg : public AnimatedObj {
 
     void logic(double currentTime, double frameDelta) override {
         setMultiplier(frameDelta);
-        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        // Apply event-controlled speed to the egg's rotation.
         rotate(BASE_SPIN_SPEED * speedMultiplier * static_cast<float>(frameDelta), glm::vec3(0.0f, 1.0f, 0.0f));
     }
 };
