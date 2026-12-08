@@ -2,6 +2,8 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <random>
 
@@ -32,6 +34,58 @@ bool randChance(int chance) {
     std::uniform_int_distribution<int> distribution(1, chance);
     return distribution(randomGenerator) == 1;
 }
+
+/*%%%ANIMATED OBJ: ON CREATE%%%*/
+void AnimatedObj::onCreate(Scene& scene) {
+    Object::onCreate(scene);
+
+    subscribeEvent<EventScore>(SCORE, [this](const EventScore& ev) {
+        float newTarget = 1.0f;
+        switch (ev.size) {
+            case EventScore::SMALL:
+                newTarget = 1.25f;
+                break;
+            case EventScore::MEDIUM:
+                newTarget = 1.50f;
+                break;
+            case EventScore::BIG:
+                newTarget = 2.0f;
+                break;
+            case EventScore::HUGE:
+                newTarget = 3.0f;
+                break;
+        }
+
+        // Larger scores make it spin faster; smaller scores never make it spin slower.
+        targetMultiplier = std::max(targetMultiplier, newTarget);
+        actionTimer = ACTION_DURATION;
+    });
+
+    subscribeEvent<EventBomb>(CAPBOMB, [this](const EventBomb&) {
+        targetMultiplier = 1.0f;
+        actionTimer = 0.0;
+    });
+}
+/*%%%%%%*/
+
+/*%%%ANIMATED OBJ: LOGIC%%%*/
+void AnimatedObj::logic(double currentTime, double frameDelta) {
+    if (actionTimer > 0.0) {
+        actionTimer -= frameDelta;
+        if (actionTimer <= 0.0) {
+            actionTimer = 0.0;
+            targetMultiplier = 1.0f;
+        }
+    }
+
+    // Smoothly accelerate toward targetMultiplier or decelerate back to 1.0f
+    float blend = 1.0f - std::exp(-ACCEL_RATE * static_cast<float>(frameDelta));
+    speedMultiplier += (targetMultiplier - speedMultiplier) * blend;
+
+    // Apply rotation around the Y-axis scaled by the current speedMultiplier
+    rotate(BASE_SPIN_SPEED * speedMultiplier * static_cast<float>(frameDelta), glm::vec3(0.0f, 1.0f, 0.0f));
+}
+/*%%%%%%*/
 
 /*%%%CAPTURE TILE%%%*/
 int CaptileGame::captureTile(int8_t* tile) {

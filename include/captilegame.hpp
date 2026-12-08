@@ -1,16 +1,36 @@
 #pragma once
 
-#include "entity.hpp"
-#include "light.hpp"
 #include "camera.hpp"
+#include "entity.hpp"
+#include "events.h"
+#include "light.hpp"
+#include "object.hpp"
+
+/// @brief An Object that accelerates and decelerates its rotation in response to score and bomb events.
+class AnimatedObj : public Object {
+   protected:
+    float speedMultiplier = 1.0f;
+    float targetMultiplier = 1.0f;
+    double actionTimer = 0.0;
+
+    static constexpr double ACTION_DURATION = 2.5;
+    static constexpr float BASE_SPIN_SPEED = 20.0f;  // Degrees per second
+    static constexpr float ACCEL_RATE = 6.0f;        // Smoothing factor for speed interpolation
+
+    void onCreate(Scene& scene) override;
+
+   public:
+    using Object::Object;
+
+    void logic(double currentTime, double frameDelta) override;
+};
 
 /// @brief Crystals for the cave.
-class Crystals : public Object{
-    public:
-    Crystals() : Object("crystals", shaderRegistry.phongShader.get(), "crystals"){
+class Crystals : public AnimatedObj {
+   public:
+    Crystals() : AnimatedObj("crystals", shaderRegistry.phongShader.get(), "crystals") {
         setShininess(150);
     };
-
 };
 
 #define BLANK -1
@@ -33,9 +53,9 @@ class CaptileGame : public Scene {
    private:
     int8_t board[5][5]{BLANK};  //!< The internal representation of the board.
 
-    int numBombs = 0;  //<! Tracks the number of bombs on the board.
-    int score = 0;     //!< Score
-    double timer = TIME;      //!< Game timer
+    int numBombs = 0;     //<! Tracks the number of bombs on the board.
+    int score = 0;        //!< Score
+    double timer = TIME;  //!< Game timer
 
     double refreshTimer = REFRESH_DELAY;
 
