@@ -1,9 +1,0 @@
-Rowboat::Rowboat() : Object("Rowboat", "boat", shaderRegistry.phongShader.get(), "boat") {
-    // Blender (-5.0249, -0.33578, -0.09679) -> Y-up (-5.0249, -0.09679, 0.33578)
-    setPos(glm::vec3(-5.0249f, -0.09679f, 0.33578f));
-
-    // Keep the rowboat upright while retaining a horizontal deck direction.
-    // The imported boat was visually rotated sideways by the previous Blender
-    // quaternion conversion, so use a clear Y-axis rotation instead.
-    rotate(glm::angleAxis(glm::radians(-90.0f), glm::vec3(0.0f, 1.0f, 0.0f)));
-}
