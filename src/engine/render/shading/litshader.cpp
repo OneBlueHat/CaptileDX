@@ -56,7 +56,7 @@ void LitShader::sendShine(const float s) const {
 /*===========================================================================*/
 
 /*%%%SEND LIGHT UBO%%%*/
-sendLight(const PointLight& l, const glm::mat4& v){
+void sendLight(const PointLight& l, const glm::mat4& v){
     LightUBO data = l.pack();
     data.pos    = glm::vec3(v * glm::vec4(l.pos(), 1.0f));
 

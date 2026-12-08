@@ -114,7 +114,7 @@ class LitShader : public Shader {
 
     void sendTex(GLuint texID) const;
     void sendCol(const glm::vec3&) const;
-    
+
 
     void sendShine(const float) const;
     /*-----------------------------------------------------------------------*/
