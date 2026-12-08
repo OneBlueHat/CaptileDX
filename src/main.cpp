@@ -78,8 +78,9 @@ void display(GLFWwindow* window, double currentTime, Camera* cam) {
     glClearColor(HEX2GLA(0x000000));
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     /*-----------------------------------------------------------------------*/
-
-    fish->draw(currentTime, cam->lookAt(), proj, fish->l);
+    sendLight(fish->l, fish->cam.lookAt());
+    sendCam(proj, fish->cam.lookAt());
+    fish->draw(currentTime);
 }
 /*===========================================================================*/
 

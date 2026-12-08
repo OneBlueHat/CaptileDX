@@ -4,15 +4,15 @@
  */
 
 /*======== HEADERS ==========================================================*/
-#include "shader.hpp"
-
 #include <GL/glew.h>
+
 #include <glm/glm.hpp>  // Basic include for GLM
 #include <glm/gtc/type_ptr.hpp>
 #include <string>
 
 #include "inits.h"
 #include "light.hpp"
+#include "shader.hpp"
 /*===========================================================================*/
 
 /*======== LITSHADER: CONSTRUCTOR ===========================================*/
@@ -24,7 +24,12 @@ LitShader::LitShader(const char* v, const char* f) : Shader(v, f) {
     _texLoc = glGetUniformLocation(_vfProgLoc, "tex");
 
     _shineLoc = glGetUniformLocation(_vfProgLoc, "uShininess");
-}
+
+    GLuint _lightIdx = glGetUniformBlockIndex(_vfProgLoc, "LightBlock");
+    if (_lightIdx != GL_INVALID_INDEX) {
+        glUniformBlockBinding(_vfProgLoc, _lightIdx, LIGHT_BINDING_POINT);
+    }
+};
 /*===========================================================================*/
 
 /*======== LITSHADER: SEND TEXTURE ==========================================*/
@@ -47,7 +52,6 @@ void LitShader::sendCol(const glm::vec3& color) const {
 }
 /*===========================================================================*/
 
-
 /*======== LITSHADER: SEND SHININESS ========================================*/
 // Send the shininess value of an object to the GPU.
 void LitShader::sendShine(const float s) const {
@@ -56,9 +60,9 @@ void LitShader::sendShine(const float s) const {
 /*===========================================================================*/
 
 /*%%%SEND LIGHT UBO%%%*/
-void sendLight(const PointLight& l, const glm::mat4& v){
+void sendLight(const PointLight& l, const glm::mat4& v) {
     LightUBO data = l.pack();
-    data.pos    = glm::vec3(v * glm::vec4(l.pos(), 1.0f));
+    data.pos = glm::vec3(v * glm::vec4(l.pos(), 1.0f));
 
     glBindBuffer(GL_UNIFORM_BUFFER, _lightIdx);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(LightUBO), &data);

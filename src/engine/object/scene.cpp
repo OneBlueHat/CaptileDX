@@ -266,11 +266,11 @@ void Scene::logic(double time, double delta) {
 /*===========================================================================*/
 
 /*======== SCENE: DRAW ======================================================*/
-void Scene::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light) {
+void Scene::draw(double currentTime) {
     const auto roots = _roots;
     for (EntityHandle handle : _roots) {
         Entity* ent = assert_get(handle);
-        ent->_do_draw(currentTime, view, projection, light);
+        ent->_do_draw(currentTime);
     }
 }
 /*===========================================================================*/
