@@ -21,11 +21,12 @@ class Crystals : public Object{
 #define BOMB_RATIO /*1 in */ 16   // How likely a tile is to roll a bomb.
 #define BOMB_SCORE_PENALTY 5000   // How many points the player loses for bombs.
 #define BOMB_TIME_PENALTY 3.0     // How much time the player loses for bombs (s).
-#define REROLL_RATIO /*1 in */ 12  // How likely a tile is to reroll its value.
-#define randInt(min, max) (rand() % (max - min + 1) + min)
-#define randChance(chance) ((rand() % chance) == 0)
+#define REROLL_RATIO /*1 in */ 6  // How likely a tile is to reroll its value.
 #define isBlank(i) (i < 0)
 #define REFRESH_DELAY 0.75
+
+int randInt(int min, int max);
+bool randChance(int chance);
 
 class CaptileGame : public Scene {
     /*======== MEMBER VARIABLES =============================================*/
