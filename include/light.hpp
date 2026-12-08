@@ -14,6 +14,26 @@
 #include <glm/gtc/type_ptr.hpp>
 /*===========================================================================*/
 
+#pragma pack(push, 1) // Not taking any risks here.
+struct LightUBO{
+    /// @brief Position of the light in world space.
+    glm::vec3 pos{0.0f, 0.0f, 0.0f};
+    float dunk;
+    /// @brief Ambient color intensity of the light.
+    glm::vec3 amb{0.15f, 0.15f, 0.15f};
+    float funk;
+    /// @brief Diffuse color intensity of the light.
+    glm::vec3 diff{0.8f, 0.8f, 0.8f};
+    float punk;
+    /// @brief Specular color intensity of the light.
+    glm::vec3 spec{1.0f, 1.0f, 1.0f};
+    float sunk;
+    /// @brief Attenuation of the light.
+    glm::vec3 _att{ 0.5f, 0.03f, 0.003f };
+    float wunk;
+};
+#pragma pack(pop)
+
 /*======= POINT LIGHT =====================================================*/
 /// @brief A light that shines from a point.
 class PointLight {
@@ -27,6 +47,8 @@ class PointLight {
     glm::vec3 _diff{0.8f, 0.8f, 0.8f};
     /// @brief Specular color intensity of the light.
     glm::vec3 _spec{1.0f, 1.0f, 1.0f};
+    /// @brief Attenuation of the light.
+    glm::vec3 _att{ 0.5f, 0.03f, 0.003f };
     /*-----------------------------------------------------------------------*/
 
    public:
@@ -38,11 +60,13 @@ class PointLight {
     /// @param ambient Ambient color intensity of the light.
     /// @param diffuse Diffuse color intensity of the light.
     /// @param specular Specular color intensity of the light.
+    /// @param attenuation Attenuation of the light.
     PointLight(
         const glm::vec3& position,
         const glm::vec3& ambient,
         const glm::vec3& diffuse,
-        const glm::vec3& specular);
+        const glm::vec3& specular,
+        const glm::vec3& attenuation);
 
     /// @brief Moves the light by a relative offset.
     /// @param delta Offset to add to the current position.
@@ -79,6 +103,10 @@ class PointLight {
     /// @brief Gets the light's specular color intensity.
     /// @return Light's specular color intensity.
     glm::vec3 spec() const;
+
+    //TODO: Add attenuation getter and setter
+
+    LightUBO pack() const;
 };
 /*===========================================================================*/
 

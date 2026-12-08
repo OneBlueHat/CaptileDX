@@ -18,8 +18,10 @@ PointLight::PointLight(
     const glm::vec3& position,
     const glm::vec3& ambient,
     const glm::vec3& diffuse,
-    const glm::vec3& specular)
-    : _pos(position), _amb(ambient), _diff(diffuse), _spec(specular) {}
+    const glm::vec3& specular,
+    const glm::vec3& attenuation)
+    : _pos(position), _amb(ambient), _diff(diffuse), _spec(specular), 
+    _att(attenuation){}
 
 // Translation
 void PointLight::translate(const glm::vec3& delta) {
@@ -60,4 +62,14 @@ void PointLight::setSpec(const glm::vec3& specular) {
 
 glm::vec3 PointLight::spec() const{
     return _spec;
+}
+
+//TODO: Add attenuation getters and setters
+
+LightUBO PointLight::pack() const{
+    LightUBO out;
+    out.amb = _amb;
+    out.diff = _diff;
+    out.spec = _spec;
+    out.pos = _pos;
 }
