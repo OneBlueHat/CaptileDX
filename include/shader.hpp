@@ -36,9 +36,11 @@ class PointLight;
 #define CAMERA_BINDING_POINT 0
 #define LIGHT_BINDING_POINT 1
 
-extern GLuint _camIdx;
-extern GLuint _lightIdx;
+extern GLuint _camUBO;
+extern GLuint _lightUBO;
 
+void initUBOs();
+void destroyUBOs();
 void sendLight(const PointLight& l, const glm::mat4& v);
 void sendCam(const glm::mat4& proj, const glm::mat4& v);
 

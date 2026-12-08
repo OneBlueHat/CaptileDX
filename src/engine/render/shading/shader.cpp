@@ -13,14 +13,74 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include "inits.h"
 #include "light.hpp"
 #include "texture.hpp"
 /*===========================================================================*/
 
-GLuint _camIdx = GL_INVALID_INDEX;
-GLuint _lightIdx = GL_INVALID_INDEX;
+GLuint _camUBO = 0;
+GLuint _lightUBO = 0;
+
+namespace {
+bool checkShaderCompile(GLuint shader, const char* path) {
+    GLint ok = GL_FALSE;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+    if (ok == GL_TRUE) return true;
+
+    GLint logLen = 0;
+    glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &logLen);
+    std::vector<char> log(logLen > 1 ? logLen : 1, '\0');
+    glGetShaderInfoLog(shader, logLen, nullptr, log.data());
+    std::cerr << "Shader compile error (" << path << "):\n" << log.data() << std::endl;
+    return false;
+}
+
+bool checkProgramLink(GLuint program) {
+    GLint ok = GL_FALSE;
+    glGetProgramiv(program, GL_LINK_STATUS, &ok);
+    if (ok == GL_TRUE) return true;
+
+    GLint logLen = 0;
+    glGetProgramiv(program, GL_INFO_LOG_LENGTH, &logLen);
+    std::vector<char> log(logLen > 1 ? logLen : 1, '\0');
+    glGetProgramInfoLog(program, logLen, nullptr, log.data());
+    std::cerr << "Shader link error:\n" << log.data() << std::endl;
+    return false;
+}
+}  // namespace
+
+/*======== UBO INITIALIZATION / CLEANUP =====================================*/
+void initUBOs() {
+    if (_camUBO == 0) {
+        glGenBuffers(1, &_camUBO);
+        glBindBuffer(GL_UNIFORM_BUFFER, _camUBO);
+        glBufferData(GL_UNIFORM_BUFFER, 2 * sizeof(glm::mat4), nullptr, GL_DYNAMIC_DRAW);
+        glBindBufferBase(GL_UNIFORM_BUFFER, CAMERA_BINDING_POINT, _camUBO);
+    }
+
+    if (_lightUBO == 0) {
+        glGenBuffers(1, &_lightUBO);
+        glBindBuffer(GL_UNIFORM_BUFFER, _lightUBO);
+        glBufferData(GL_UNIFORM_BUFFER, sizeof(LightUBO), nullptr, GL_DYNAMIC_DRAW);
+        glBindBufferBase(GL_UNIFORM_BUFFER, LIGHT_BINDING_POINT, _lightUBO);
+    }
+
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+}
+
+void destroyUBOs() {
+    if (_camUBO != 0) {
+        glDeleteBuffers(1, &_camUBO);
+        _camUBO = 0;
+    }
+    if (_lightUBO != 0) {
+        glDeleteBuffers(1, &_lightUBO);
+        _lightUBO = 0;
+    }
+}
+/*===========================================================================*/
 
 /*======== SHADER: CONSTRUCTOR ==============================================*/
 // Compiles shaders specified into a shader.
@@ -42,7 +102,9 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath) {
 
     // We need to compile the shader source code
     glCompileShader(_vProgLoc);
+    checkShaderCompile(_vProgLoc, vertexPath);
     glCompileShader(_fProgLoc);
+    checkShaderCompile(_fProgLoc, fragmentPath);
 
     // We need to create our program and attach our shader
     _vfProgLoc = glCreateProgram();
@@ -51,6 +113,7 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath) {
 
     // We need to link the compiled shaders into a single program
     glLinkProgram(_vfProgLoc);
+    checkProgramLink(_vfProgLoc);
 
     // Clean up individual shaders after linking
     glDeleteShader(_vProgLoc);
@@ -58,11 +121,11 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     _vProgLoc = 0;
     _fProgLoc = 0;
 
-    _camIdx = glGetUniformBlockIndex(_vfProgLoc, "Camera");
-    if (_camIdx != GL_INVALID_INDEX) {
-        glUniformBlockBinding(_vfProgLoc, _camIdx, CAMERA_BINDING_POINT);
+    GLuint camIdx = glGetUniformBlockIndex(_vfProgLoc, "Camera");
+    if (camIdx != GL_INVALID_INDEX) {
+        glUniformBlockBinding(_vfProgLoc, camIdx, CAMERA_BINDING_POINT);
     }
-    _mLoc = glGetUniformLocation(_vfProgLoc, "m");
+    _mLoc = glGetUniformLocation(_vfProgLoc, "uM");
 }
 /*===========================================================================*/
 
@@ -97,15 +160,16 @@ void Shader::sendM(const glm::mat4& m) const {
 /*===========================================================================*/
 
 /*%%%SHADER: SEND CAMERA UBO%%%*/
-void sendCam(const glm::mat4& proj, const glm::mat4& v){
-    glBindBuffer(GL_UNIFORM_BUFFER, _camIdx);
+void sendCam(const glm::mat4& proj, const glm::mat4& v) {
+    if (_camUBO == 0) initUBOs();
+    glBindBuffer(GL_UNIFORM_BUFFER, _camUBO);
     glBufferSubData(GL_UNIFORM_BUFFER,
                     0,
                     sizeof(glm::mat4),
                     glm::value_ptr(v));
     glBufferSubData(GL_UNIFORM_BUFFER,
                     sizeof(glm::mat4),
-                    sizeof(glm::mat4), 
+                    sizeof(glm::mat4),
                     glm::value_ptr(proj));
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }

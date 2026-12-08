@@ -63,15 +63,13 @@ void Object::setColor(const float r, const float g, const float b) {
 
 /*======== OBJECT: DRAW =====================================================*/
 void Object::draw(double currentTime, const glm::mat4& stk) const {
-
-    shader->sendM(stk * modelMatrix * getInitialTransform());
-
-    shader->sendCol(color);
-
-    // I guess I now know where Kotlin's elvis operator ( ?: ) comes from.
-    shader->sendTex((tex != nullptr)? tex->texID() : 0);
-
-    shader->sendShine(shininess);
+    if (shader != nullptr) {
+        shader->use();
+        shader->sendM(stk * modelMatrix * getInitialTransform());
+        shader->sendCol(color);
+        shader->sendTex((tex != nullptr) ? tex->texID() : 0);
+        shader->sendShine(shininess);
+    }
 
     _model->drawModel();
 }

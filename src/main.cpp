@@ -45,6 +45,7 @@ void init(GLFWwindow* window) {
     );
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
+    initUBOs();
     shaderRegistry.loadShaders();
 
     audio = std::make_shared<AudioEngine>();
@@ -132,6 +133,7 @@ int main() {
     /*-----------------------------------------------------------------------*/
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/
+    destroyUBOs();
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();

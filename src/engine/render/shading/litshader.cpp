@@ -21,13 +21,13 @@ LitShader::LitShader(const char* v, const char* f) : Shader(v, f) {
 
     _useTexLoc = glGetUniformLocation(_vfProgLoc, "useTexture");
     _colLoc = glGetUniformLocation(_vfProgLoc, "uObjectColor");
-    _texLoc = glGetUniformLocation(_vfProgLoc, "tex");
+    _texLoc = glGetUniformLocation(_vfProgLoc, "uTex");
 
     _shineLoc = glGetUniformLocation(_vfProgLoc, "uShininess");
 
-    GLuint _lightIdx = glGetUniformBlockIndex(_vfProgLoc, "LightBlock");
-    if (_lightIdx != GL_INVALID_INDEX) {
-        glUniformBlockBinding(_vfProgLoc, _lightIdx, LIGHT_BINDING_POINT);
+    GLuint lightIdx = glGetUniformBlockIndex(_vfProgLoc, "LightBlock");
+    if (lightIdx != GL_INVALID_INDEX) {
+        glUniformBlockBinding(_vfProgLoc, lightIdx, LIGHT_BINDING_POINT);
     }
 };
 /*===========================================================================*/
@@ -61,10 +61,11 @@ void LitShader::sendShine(const float s) const {
 
 /*%%%SEND LIGHT UBO%%%*/
 void sendLight(const PointLight& l, const glm::mat4& v) {
+    if (_lightUBO == 0) initUBOs();
     LightUBO data = l.pack();
     data.pos = glm::vec3(v * glm::vec4(l.pos(), 1.0f));
 
-    glBindBuffer(GL_UNIFORM_BUFFER, _lightIdx);
+    glBindBuffer(GL_UNIFORM_BUFFER, _lightUBO);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(LightUBO), &data);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
