@@ -104,7 +104,13 @@ class PointLight {
     /// @return Light's specular color intensity.
     glm::vec3 spec() const;
 
-    //TODO: Add attenuation getter and setter
+    /// @brief Sets the light's attenuation coefficients.
+    /// @param attenuation New attenuation coefficients.
+    void setAtt(const glm::vec3& attenuation);
+
+    /// @brief Gets the light's attenuation coefficients.
+    /// @return Light's attenuation coefficients.
+    glm::vec3 att() const;
 
     LightUBO pack() const;
 };
