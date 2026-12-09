@@ -68,12 +68,18 @@ class Clownfish : public AnimatedObj {
     float deg = 0;
 
    public:
+   bool back;
     Clownfish();
 
     void logic(double currentTime, double frameDelta) override {
         setMultiplier(frameDelta);
-        resetTransform();
-        // Apply rotation around the Y-axis scaled by the current speedMultiplier
+        if (getAbsPos().x > 0.5)
+            back = true;
+        if (getAbsPos().x < -0.5)
+            back = false;
+
+        // Apply event-controlled speed to the object's horizontal motion.
+        moveAlong(glm::vec3(1.0f, 0.0f, 0.0f), ((back) ? -0.5 : 0.5) * speedMultiplier * static_cast<float>(frameDelta));
     }
 };
 
@@ -163,6 +169,8 @@ class Sphere1 : public AnimatedObj {
     }
 };
 
+
+
 class DragonEgg : public AnimatedObj {
    public:
     DragonEgg();
@@ -189,7 +197,7 @@ class DragonEgg : public AnimatedObj {
 #define BOMB_RATIO /*1 in */ 16   // How likely a tile is to roll a bomb.
 #define BOMB_SCORE_PENALTY 5000   // How many points the player loses for bombs.
 #define BOMB_TIME_PENALTY 3.0     // How much time the player loses for bombs (s).
-#define REROLL_RATIO /*1 in */ 9  // How likely a tile is to reroll its value.
+#define REROLL_RATIO /*1 in */ 6  // How likely a tile is to reroll its value.
 #define isBlank(i) (i < 0)
 #define REFRESH_DELAY 0.5
 
@@ -208,6 +216,8 @@ class CaptileGame : public Scene {
     double refreshTimer = REFRESH_DELAY;
 
     bool flag_pressed;  //!< Should we ignore future click events?
+
+    bool flag_started = false; //!< Has the game started?
 
    public:
     Camera cam;

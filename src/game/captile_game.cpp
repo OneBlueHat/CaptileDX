@@ -206,6 +206,9 @@ void CaptileGame::createBG() {
     textureRegistry.registerTexture("clownfish", "assets/tex/clownfish.jpg");
     
     create<DragonEgg>();
+
+    flag_started = true;
+    _audioEngine->playEffect("music");
 }
 
 /*======== CAPTILE GAME: DESTRUCTOR =========================================*/
@@ -236,7 +239,7 @@ void CaptileGame::randomize() {
 /*======== CAPTILE GAME: ROLL TILE ==========================================*/
 void CaptileGame::rollTile(int8_t* tile) {
     /*-------- ROLL TO ROLL -------------------------------------------------*/
-    if (randChance(REROLL_RATIO)) return;
+    if (!randChance(REROLL_RATIO)) return;
     /*-----------------------------------------------------------------------*/
 
     /*-------- ROLL FOR BOMB ------------------------------------------------*/
@@ -388,6 +391,7 @@ void CaptileGame::drawHud(double time) {
 
 /*======== CAPTILE GAME: MY LOGIC ===========================================*/
 void CaptileGame::myLogic(double time, double delta) {
+    if(!flag_started) return;
     refreshTimer -= delta;
     timer -= delta;
     if (refreshTimer <= 0) {
