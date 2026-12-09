@@ -32,7 +32,7 @@
 /*======== GLOBALS ==========================================================*/
 std::shared_ptr<AudioEngine> audio;
 
-std::unique_ptr<CaptileGame> fish;
+std::unique_ptr<CaptileGame> scene;
 /*===========================================================================*/
 
 /*======== INITIALIZE OPENGL ================================================*/
@@ -58,7 +58,7 @@ void init(GLFWwindow* window) {
     ImGui_ImplOpenGL3_Init("#version 410 core");
     loadFonts();
 
-    fish = std::make_unique<CaptileGame>(audio);
+    scene = std::make_unique<CaptileGame>(audio);
 }
 /*===========================================================================*/
 void imguiDisp(GLFWwindow* window, double frame) {
@@ -66,7 +66,7 @@ void imguiDisp(GLFWwindow* window, double frame) {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    fish->drawHud(frame);
+    scene->drawHud(frame);
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -77,9 +77,13 @@ void display(GLFWwindow* window, double currentTime, Camera* cam) {
     glClearColor(HEX2GLA(0x000000));
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     /*-----------------------------------------------------------------------*/
-    sendLight(fish->l, fish->cam.lookAt());
-    sendCam(proj, fish->cam.lookAt());
-    fish->draw(currentTime);
+
+    // Load UBOs
+    sendLight(scene->l, scene->cam.lookAt());
+    sendCam(proj, scene->cam.lookAt());
+
+    // This is the draw command for every object.
+    scene->draw(currentTime);
 }
 /*===========================================================================*/
 
@@ -112,9 +116,9 @@ int main() {
 
     init(window);
 
-    setCamera(&fish->cam);
+    setCamera(&scene->cam);
     /*-------- RUN PROGRAM --------------------------------------------------*/
-    fish->flushCreateRequests();
+    scene->flushCreateRequests();
 
     while (!glfwWindowShouldClose(window)) {
         if (!paused) {
@@ -122,9 +126,9 @@ int main() {
             delta = currentFrame - lastFrame;
             lastFrame = currentFrame;
             eventQueue.process();
-            fish->logic(currentFrame, delta);
-            fish->flushCreateRequests();
-            fish->flushDestroyRequests();
+            scene->logic(currentFrame, delta);
+            scene->flushCreateRequests();
+            scene->flushDestroyRequests();
             display(window, currentFrame, nullptr);
             if (!hideHUD) imguiDisp(window, currentFrame);
         }
@@ -132,7 +136,7 @@ int main() {
         if(!paused) glfwSwapBuffers(window);
         glfwPollEvents();
     }
-    fish.reset();
+    scene.reset();
     /*-----------------------------------------------------------------------*/
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/

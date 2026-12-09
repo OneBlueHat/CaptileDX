@@ -79,13 +79,13 @@ void eventDispatch(
                     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
                 }
                 break;
-            /*-------- PICK UP/DROP LIGHT -----------------------------------*/
+            /*-------- HIDE HUD -----------------------------------*/
             case GLFW_KEY_E:
                 hideHUD = !hideHUD;
                 if (hideHUD) {
-                    std::cout << "Picked Up Light" << std::endl;
+                    std::cout << "Hid HUD" << std::endl;
                 } else {
-                    std::cout << "Dropped Light" << std::endl;
+                    std::cout << "Unhid HUD" << std::endl;
                 }
                 break;
             /*-------- DUMP POSITION AND FACING -----------------------------*/
@@ -96,7 +96,7 @@ void eventDispatch(
                 else
                     std::cout << "No Camera" << std::endl;
                 break;
-                /*---------------------------------------------------------------*/
+            /*---------------------------------------------------------------*/
         }
 }
 /*===========================================================================*/
@@ -127,7 +127,7 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn) {
     yoffset *= mouseSensitivity;
     cam->rotate(xoffset, yoffset);
 }
-/*%%%%%%*/
+/*===========================================================================*/
 
 /*======== FRAME DISPATCH ===================================================*/
 // Stuff to be run every frame.
